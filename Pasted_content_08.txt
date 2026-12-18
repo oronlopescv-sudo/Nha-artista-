@@ -1,0 +1,245 @@
+PROJETO: NHÁ ARTISTA
+
+Plataforma digital de artistas e experiências exclusivas
+
+1. Objetivo do projeto
+
+Desenvolver uma plataforma digital moderna, profissional e totalmente funcional chamada Nhá Artista, que aproxima artistas e fãs através de música, conteúdos, chamadas personalizadas e experiências exclusivas.
+
+A plataforma deve permitir que os utilizadores descubram artistas, conheçam o seu trabalho, ouçam músicas, assistam a vídeos e reservem experiências diretamente com os artistas.
+
+Não criar apenas um protótipo visual. Desenvolver um produto funcional, com páginas, botões, formulários, autenticação, pagamentos, gestão de reservas e painéis administrativos.
+
+2. Identidade visual
+
+Criar uma identidade visual elegante, moderna e premium.
+
+* Fundo predominantemente preto.
+* Tipografia branca.
+* Detalhes dourados discretos.
+* Fotografias grandes e de alta qualidade.
+* Cartões de artistas com imagens destacadas.
+* Animações suaves e transições elegantes.
+* Design responsivo e mobile-first.
+* Navegação simples e intuitiva.
+
+A plataforma deve transmitir exclusividade, profissionalismo e ligação entre artistas e fãs.
+
+3. Página inicial
+
+Criar uma página inicial com:
+
+* Logótipo Nhá Artista.
+* Menu de navegação.
+* Imagem principal de destaque.
+* Frase de apresentação da plataforma.
+* Botão para descobrir artistas.
+* Artistas em destaque.
+* Artistas populares.
+* Novos artistas inscritos.
+* Secção de músicas e vídeos.
+* Experiências disponíveis para reserva.
+* Testemunhos de utilizadores.
+* Rodapé com contactos, redes sociais, termos e privacidade.
+
+4. Catálogo de artistas
+
+Criar um catálogo visual com cartões grandes, fotografias e nomes dos artistas.
+
+Cada cartão deve apresentar:
+
+* Fotografia do artista.
+* Nome artístico.
+* País ou localização.
+* Categoria musical ou artística.
+* Pequena apresentação.
+* Botão para visitar o perfil.
+
+Adicionar pesquisa por nome, filtros por categoria, país e popularidade.
+
+5. Perfil individual do artista
+
+Cada artista deve possuir uma página pública própria com:
+
+* Fotografia de perfil.
+* Imagem de capa.
+* Nome artístico.
+* País e categoria.
+* Biografia.
+* Galeria de fotografias.
+* Vídeos.
+* Músicas.
+* Ligações às redes sociais.
+* Experiências disponíveis.
+* Preços.
+* Calendário de disponibilidade.
+* Avaliações dos fãs.
+* Botão para reservar uma experiência.
+
+O perfil deve permitir ouvir músicas diretamente no site, com um leitor de áudio funcional.
+
+6. Experiências e reservas
+
+Criar um sistema de experiências que permita aos artistas disponibilizar serviços como:
+
+* Chamadas de vídeo personalizadas.
+* Mensagens ou vídeos personalizados.
+* Encontros e experiências especiais.
+* Outras experiências configuradas pelo artista.
+
+Cada experiência deve apresentar descrição, duração, preço, disponibilidade e condições.
+
+O utilizador escolhe a experiência, seleciona uma data ou horário quando aplicável, introduz os dados necessários e confirma a reserva.
+
+7. Pagamentos e comissões
+
+Integrar um sistema de pagamentos seguro.
+
+Exemplo de funcionamento:
+
+* O fã paga 100 € por uma experiência.
+* O artista recebe 80 €.
+* A plataforma retém 20 € de comissão.
+
+A comissão deve ser configurável pelo administrador, não ficar fixa no código.
+
+Registar todas as transações, pagamentos, comissões, reembolsos e estados das reservas.
+
+Preparar integração com Stripe ou outro fornecedor de pagamentos adequado, incluindo o mecanismo de pagamentos aos artistas.
+
+8. Painel do artista
+
+Criar um painel privado para cada artista, com:
+
+* Visão geral e estatísticas.
+* Gestão do perfil.
+* Alteração de fotografias e biografia.
+* Publicação de músicas e vídeos.
+* Gestão das experiências.
+* Definição de preços.
+* Calendário de disponibilidade.
+* Gestão de reservas.
+* Histórico de pagamentos.
+* Comissões e ganhos.
+* Avaliações recebidas.
+* Notificações.
+
+Cada artista só pode consultar e gerir os seus próprios dados.
+
+9. Painel de administração
+
+Criar um painel administrativo completo para gerir toda a plataforma.
+
+O administrador deve poder:
+
+* Consultar estatísticas gerais.
+* Criar, editar, aprovar e suspender artistas.
+* Gerir utilizadores.
+* Gerir categorias.
+* Gerir experiências.
+* Consultar reservas.
+* Consultar pagamentos.
+* Configurar comissões.
+* Consultar receitas da plataforma.
+* Gerir conteúdos e destaques.
+* Moderar avaliações.
+* Gerir denúncias.
+* Consultar relatórios.
+* Configurar páginas, textos e definições gerais.
+
+O painel deve incluir pesquisa, filtros, paginação e histórico de atividades.
+
+10. Conta do utilizador / fã
+
+Criar uma área privada para os fãs com:
+
+* Registo e início de sessão.
+* Perfil pessoal.
+* Artistas favoritos.
+* Histórico de reservas.
+* Estado dos pagamentos.
+* Próximas experiências.
+* Histórico de experiências concluídas.
+* Avaliações.
+* Notificações.
+* Definições da conta.
+
+11. Música e conteúdos multimédia
+
+Criar um leitor de música integrado no site.
+
+O leitor deve permitir:
+
+* Reproduzir e pausar.
+* Controlar o volume.
+* Mostrar o progresso da música.
+* Apresentar o título e o artista.
+* Reproduzir músicas publicadas pelos artistas.
+
+Permitir que os artistas carreguem conteúdos através do seu painel, respeitando os formatos e limites definidos pela plataforma.
+
+12. Notificações e comunicação
+
+Implementar notificações para:
+
+* Nova reserva.
+* Confirmação de pagamento.
+* Alteração de reserva.
+* Cancelamento.
+* Nova avaliação.
+* Pagamento ao artista.
+* Mensagens administrativas importantes.
+
+13. Segurança e permissões
+
+Implementar autenticação segura e controlo de permissões por função:
+
+* Administrador.
+* Artista.
+* Fã / utilizador.
+
+Proteger páginas privadas, dados pessoais, pagamentos e ficheiros.
+
+Validar os dados no servidor e no cliente. Implementar proteção contra acessos não autorizados, abuso de formulários e operações indevidas.
+
+14. Tecnologia
+
+Utilizar:
+
+* Next.js para a aplicação.
+* TypeScript.
+* Interface moderna e responsiva.
+* Base de dados PostgreSQL.
+* Autenticação segura.
+* Armazenamento de imagens, áudio e vídeo.
+* Integração de pagamentos.
+* Arquitetura preparada para crescer.
+
+Organizar o código por módulos, componentes e funcionalidades.
+
+15. Requisitos de qualidade
+
+Todos os botões devem funcionar. Todos os formulários devem validar os dados. Todas as páginas devem estar ligadas corretamente.
+
+Não utilizar botões decorativos sem ação. Não apresentar dados falsos como se fossem reais. Criar estados de carregamento, sucesso e erro.
+
+Testar os fluxos completos:
+
+1. Registo de fã.
+2. Registo e aprovação de artista.
+3. Publicação de perfil.
+4. Publicação de música.
+5. Criação de experiência.
+6. Reserva por um fã.
+7. Pagamento.
+8. Registo da comissão.
+9. Consulta da reserva pelo artista.
+10. Gestão da operação pelo administrador.
+
+Corrigir os erros encontrados antes de considerar o produto concluído.
+
+16. Resultado esperado
+
+Entregar uma plataforma Nhá Artista completa, profissional, funcional e pronta para evoluir para produção.
+
+A experiência deve ser excelente em telemóveis, tablets e computadores. A prioridade é construir uma plataforma real, e não apenas uma demonstração visual.
