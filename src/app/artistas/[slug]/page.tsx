@@ -155,7 +155,7 @@ export default async function ArtistProfile({ params }: { params: Promise<{ slug
 
       {/* serviços para contratar */}
       <div className="wrap section" style={{ paddingTop: artist.bio ? 8 : undefined }}>
-        <h2 style={{ fontSize: 21, marginBottom: 12 }}>Serviços para contratar</h2>
+        <h2 style={{ fontSize: 21, marginBottom: 12 }}>Catálogo de serviços</h2>
         {exps.length > 0 ? (
           <div className="grid grid-cards">
             {expsCards.map((e) => (
@@ -165,7 +165,7 @@ export default async function ArtistProfile({ params }: { params: Promise<{ slug
         ) : (
           <EmptyState
             title="Ainda sem serviços públicos"
-            text="Quando o artista publicar serviços, aparecem aqui com preço e botão para contratar."
+            text="Quando {artist.artistic_name} publicar serviços, aparecem aqui com preço e botão para contratar."
           />
         )}
       </div>

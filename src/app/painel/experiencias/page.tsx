@@ -2,7 +2,7 @@ import { q, one } from '@/lib/db';
 import { getSessionUser } from '@/lib/auth';
 import PanelShell from '@/components/panel-shell';
 import { painelNav, artistBadges } from '@/lib/painel-nav';
-import { ExperienciaForm } from '@/components/painel-tools';
+import { ExperienciaForm, ServicioFotoButton } from '@/components/painel-tools';
 import { ActionButton } from '@/components/action-button';
 import { eur, KIND_LABELS } from '@/lib/format';
 import { Badge } from '@/components/ui';
@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Serviços' };
 
-type ERow = { id: number; kind: string; title: string; description: string; duration_min: number; price_cents: number; booking_mode: string; status: string; reservas: string };
+type ERow = { id: number; kind: string; title: string; description: string; duration_min: number; price_cents: number; booking_mode: string; status: string; reservas: string; image_path: string | null };
 
 export default async function ExperienciasPage() {
   const user = await getSessionUser();
@@ -21,7 +21,7 @@ export default async function ExperienciasPage() {
 
   const exps = await q<ERow>(
     `SELECT e.id, e.kind, e.title, e.description, e.duration_min, e.price_cents, e.booking_mode, e.status,
-            (SELECT count(*)::text FROM bookings b WHERE b.experience_id = e.id) AS reservas
+            image_path, (SELECT count(*)::text FROM bookings b WHERE b.experience_id = e.id) AS reservas
      FROM experiences e WHERE e.artist_id = $1 ORDER BY e.created_at DESC`,
     [a.id],
   );
@@ -44,6 +44,8 @@ export default async function ExperienciasPage() {
               <strong className="num">{eur(e.price_cents)}</strong>
             </div>
             <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+              <ServicioFotoButton experienceId={e.id} />
+              {e.image_path ? <span className="muted small" style={{ alignSelf: 'center' }}>foto ✓</span> : null}
               <details style={{ width: '100%' }}>
                 <summary className="btn btn-sm btn-ghost" style={{ width: 'fit-content', cursor: 'pointer' }}>Editar</summary>
                 <div style={{ marginTop: 10 }}>

@@ -6,7 +6,7 @@ import { IconSearch } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = { title: 'Artistas' };
+export const metadata = { title: 'Catálogo de artistas' };
 
 const PER_PAGE = 24;
 
@@ -77,7 +77,7 @@ export default async function ArtistasPage({
   return (
     <main className="wrap section" style={{ minHeight: '60vh' }}>
       <PageTitle
-        title="Artistas"
+        title="Catálogo de artistas"
         sub="Encontra o artista pelo nome, vê a apresentação e entra na ficha para contratar os seus serviços."
       />
       <div className="card" style={{ padding: 14, marginBottom: 18 }}>

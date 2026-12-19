@@ -38,7 +38,7 @@ export function ArtistCard({ a }: { a: ArtistCardData }) {
         ) : null}
         {a.tagline ? <span className="where small" style={{ display: 'block', opacity: 0.95 }}>{a.tagline}</span> : null}
         <span className="where small" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700, color: '#e9c569' }}>
-          Conhecer o artista →
+          Ver perfil
         </span>
       </div>
     </Link>
@@ -71,6 +71,7 @@ export function ExpCard({ e }: { e: ExpCardData }) {
       <div className="exp-body">
         <span className="exp-kind">{kindLabel(e.kind)}</span>
         <h3 style={{ fontSize: 15.5 }}>{e.title}</h3>
+        {e.description ? <span className="muted small" style={{ display: 'block', marginBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.description}</span> : null}
         <div className="exp-price">{eur(e.price_cents)}</div>
         <span className="btn btn-blue btn-sm" style={{ marginTop: 8, alignSelf: 'flex-start' }}>
           Contratar

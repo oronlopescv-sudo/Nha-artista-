@@ -431,3 +431,37 @@ export function Box({ children, title }: { children: ReactNode; title?: string }
     </div>
   );
 }
+
+/** Fotografia de um serviço (mostrada no cartão do catálogo de serviços). */
+export function ServicioFotoButton({ experienceId }: { experienceId: number }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  return (
+    <form
+      style={{ display: 'inline-flex' }}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        fd.set('action', 'experiencia-foto');
+        fd.set('experienceId', String(experienceId));
+        setBusy(true);
+        try {
+          const r = await fetch('/api/painel', { method: 'POST', body: fd });
+          const d = (await r.json()) as { error?: string };
+          if (!r.ok) throw new Error(d.error ?? 'Falhou.');
+          flash('Fotografia do serviço guardada.');
+          router.refresh();
+        } catch (er) {
+          flash(er instanceof Error ? er.message : 'Falhou.', true);
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <label className="btn btn-ghost btn-sm" style={{ cursor: 'pointer' }}>
+        {busy ? 'A guardar…' : 'Foto do serviço'}
+        <input name="file" type="file" accept="image/*" hidden onChange={(e) => e.currentTarget.form?.requestSubmit()} />
+      </label>
+    </form>
+  );
+}

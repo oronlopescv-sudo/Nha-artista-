@@ -51,10 +51,10 @@ export default async function ExperienciasPage({
         : 'e.price_cents ASC';
 
   const rows = await q<{
-    id: number; kind: string; title: string; description: string; price_cents: number; duration_min: number; booking_mode: string;
+    id: number; kind: string; title: string; description: string; price_cents: number; duration_min: number; booking_mode: string; image_path: string | null;
     artist_id: number; artist_slug: string; artist_name: string; artist_photo: string | null;
   }>(
-    `SELECT e.id, e.kind, e.title, e.description, e.price_cents, e.duration_min, e.booking_mode,
+    `SELECT e.id, e.kind, e.title, e.description, e.price_cents, e.duration_min, e.booking_mode, e.image_path,
             a.id AS artist_id, a.slug AS artist_slug, a.artistic_name AS artist_name, a.photo_path AS artist_photo
      FROM experiences e JOIN artists a ON a.id = e.artist_id
      WHERE ${whereSql}
@@ -106,7 +106,10 @@ export default async function ExperienciasPage({
           {rows.map((e) => (
             <Link key={e.id} href={`/experiencias/${e.id}`} className="card exp-card" style={{ textDecoration: 'none', color: 'inherit' }}>
               <div className="exp-media" style={{ display: 'flex', alignItems: 'center' }}>
-                {fileUrl(e.artist_photo) ? (
+                {fileUrl(e.image_path ?? null) ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={fileUrl(e.image_path)!} alt="" />
+                ) : fileUrl(e.artist_photo) ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={fileUrl(e.artist_photo)!} alt="" />
                 ) : (
@@ -116,6 +119,7 @@ export default async function ExperienciasPage({
               </div>
               <div className="exp-body">
                 <h3 style={{ fontSize: 15.5 }}>{e.title}</h3>
+                <span className="muted small" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.description || 'por ' + e.artist_name}</span>
                 <span className="muted small" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>por {e.artist_name}</span>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
                   <span className="exp-price">{eur(e.price_cents)}</span>

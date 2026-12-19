@@ -139,7 +139,7 @@ test('ciclo completo: fã → artista → aprovação → música da equipa → 
     await page.goto(`/artistas?q=${encodeURIComponent(artistName)}`);
     const cardArtista = page.locator('.artist-card', { hasText: artistName }).first();
     await cardArtista.click();
-    await expect(page.getByRole('heading', { name: /Serviços para contratar/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Catálogo de serviços/i })).toBeVisible();
     await page.locator('.card.exp-card', { hasText: expTitle }).first().click();
     // espera de facto pela navegação: o clique do cartão demora (hidratação) e,
     // sem isto, o expect seguinte pode cair no perfil, onde há francas-âncora

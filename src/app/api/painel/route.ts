@@ -31,6 +31,19 @@ export async function POST(req: Request) {
     const action = String(fd.get('action') ?? '');
     void user;
 
+    if (action === 'experiencia-foto') {
+      const expId = Number(fd.get('experienceId') ?? 0);
+      const file = fd.get('file');
+      const own = await one<{ image_path: string | null }>(`SELECT image_path FROM experiences WHERE id = $1 AND artist_id = $2`, [expId, artistId]);
+      if (!own) return errJson('Serviço não encontrado.', 404);
+      if (!(file instanceof File) || file.size === 0) return errJson('Escolhe a fotografia do serviço.');
+      const saved = await saveUpload(file);
+      if (!saved.ok) return errJson(saved.error);
+      await q(`UPDATE experiences SET image_path = $1 WHERE id = $2`, [saved.storagePath, expId]);
+      await deleteUpload(own.image_path);
+      return json({ ok: true });
+    }
+
     if (action === 'perfil') {
       const name = String(fd.get('artistic_name') ?? '').trim();
       if (name.length < 2) return errJson('O nome artístico precisa de pelo menos 2 caracteres.');
