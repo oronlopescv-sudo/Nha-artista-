@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.data
+e2e
+e2e-results
+test-results
+.env
+.env-runtime
+*.log
+tsconfig.tsbuildinfo
