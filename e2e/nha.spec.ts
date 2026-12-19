@@ -89,7 +89,7 @@ test('ciclo completo: fã → artista → aprovação → música da equipa → 
     await musicaAutorizadaByUi(page, artistName, teamMusicTitle);
     await ligaMusicaByUi(page, artistName);
     // ficha pública: as músicas aparecem porque o reprodutor está ligado
-    await page.goto('/artistas');
+    await page.goto(`/artistas?q=${encodeURIComponent(artistName)}`);
     await page.locator('.artist-card', { hasText: artistName }).first().click();
     await expect(page.getByRole('heading', { name: 'Músicas' })).toBeVisible({ timeout: 15_000 });
     // a música que o próprio artista publicou anda na lista do perfil
@@ -136,8 +136,8 @@ test('ciclo completo: fã → artista → aprovação → música da equipa → 
     await page.click('button:has-text("Entrar")');
     await page.waitForURL('**/conta', { timeout: 20_000 });
 
-    // catálogo do artista
-    await page.goto('/artistas');
+    // catálogo do artista (pesquisa pelo nome — o catálogo pagina 24 por página)
+    await page.goto(`/artistas?q=${encodeURIComponent(artistName)}`);
     const cardArtista = page.locator('.artist-card', { hasText: artistName }).first();
     await cardArtista.click();
     await expect(page.getByRole('heading', { name: /Serviços para contratar/i })).toBeVisible();
@@ -255,7 +255,7 @@ test('ciclo completo: fã → artista → aprovação → música da equipa → 
     await page.waitForURL('**/conta', { timeout: 20_000 });
 
     // abre a ficha do artista e denuncia
-    await page.goto('/artistas');
+    await page.goto(`/artistas?q=${encodeURIComponent(artistName)}`);
     await page.locator('.artist-card', { hasText: artistName }).first().click();
     await page.getByRole('button', { name: 'Denunciar' }).click();
     await page.fill('#rep-artist, textarea[id^="rep-"]', 'Teste de denúncia e2e.');
