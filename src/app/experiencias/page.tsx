@@ -5,7 +5,7 @@ import { eur, KIND_LABELS } from '@/lib/format';
 import { IconSearch } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Experiências' };
+export const metadata = { title: 'Serviços' };
 
 const PER_PAGE = 24;
 
@@ -76,13 +76,13 @@ export default async function ExperienciasPage({
   return (
     <main className="wrap section" style={{ minHeight: '60vh' }}>
       <PageTitle
-        title="Experiências"
-        sub="Chamadas de vídeo, vídeos personalizados, encontros e outras experiências — cada artista configura as suas. Reserva direta com o artista."
+        title="Serviços"
+        sub="Vídeos personalizados, chamadas, encontros e atuações — cada artista configura as suas ofertas, com preço e condições. Contratações diretas, pagamento seguro."
       />
       <div className="card" style={{ padding: 14, marginBottom: 18 }}>
         <form className="searchbar" style={{ boxShadow: 'none', marginBottom: 10 }} action="/experiencias" method="GET" role="search">
           <IconSearch size={18} className="muted" />
-          <input name="q" defaultValue={search} placeholder="Pesquisar experiência ou artista..." />
+          <input name="q" defaultValue={search} placeholder="Pesquisar serviço ou artista..." />
           {tipo ? <input type="hidden" name="tipo" value={tipo} /> : null}
           <button className="btn btn-gold btn-sm" type="submit">Pesquisar</button>
         </form>
@@ -123,7 +123,7 @@ export default async function ExperienciasPage({
                     {e.duration_min} min · {e.booking_mode === 'slot' ? 'com data' : 'sem data fixa'}
                   </span>
                 </div>
-                <span className="btn btn-gold btn-sm" style={{ marginTop: 8, alignSelf: 'flex-start' }}>Reservar</span>
+                <span className="btn btn-gold btn-sm" style={{ marginTop: 8, alignSelf: 'flex-start' }}>Contratar</span>
               </div>
             </Link>
           ))}

@@ -39,7 +39,7 @@ export default async function ContaHome() {
 
   const nav = [
     { href: '/conta', label: 'Visão geral' },
-    { href: '/conta/reservas', label: 'Reservas' },
+    { href: '/conta/reservas', label: 'Encomendas' },
     { href: '/conta/favoritos', label: 'Favoritos' },
     { href: '/conta/notificacoes', label: 'Notificações' },
     { href: '/conta/definicoes', label: 'Definições' },
@@ -48,7 +48,7 @@ export default async function ContaHome() {
   return (
     <PanelShell nav={nav} title={`Olá, ${user.name.split(' ')[0]}!`}>
       <div className="stats" style={{ marginBottom: 16 }}>
-        <div className="stat card"><div className="v">{Number(stats?.total ?? 0)}</div><div className="l">Reservas no total</div></div>
+        <div className="stat card"><div className="v">{Number(stats?.total ?? 0)}</div><div className="l">Encomendas no total</div></div>
         <div className="stat card"><div className="v">{Number(stats?.pagas ?? 0)}</div><div className="l">Pagas e confirmadas</div></div>
         <div className="stat card gold"><div className="v">{eur(Number(stats?.gasto ?? 0))}</div><div className="l">Gasto com os teus artistas</div></div>
       </div>
@@ -71,7 +71,7 @@ export default async function ContaHome() {
           ))}
         </div>
       ) : (
-        <EmptyState title="Sem reservas ativas" text="Explora as experiências disponíveis e reserva a tua primeira." href="/experiencias" cta="Ver experiências" icon="play" />
+        <EmptyState title="Sem encomendas ativas" text="Explora os serviços disponíveis e faz a tua primeira contratação." href="/experiencias" cta="Ver serviços" icon="play" />
       )}
 
       <div className="box-t" style={{ marginTop: 18 }}>

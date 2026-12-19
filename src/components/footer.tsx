@@ -10,6 +10,7 @@ export const TRUST_ITEMS = [
   { ic: <IconUsers size={18} />, label: 'Comunidade de Artistas' },
 ] as const;
 
+
 export const SOCIALS = [
   { name: 'YouTube', ic: <IconYouTube size={17} /> },
   { name: 'Instagram', ic: <IconInstagram size={17} /> },
@@ -37,7 +38,7 @@ export default async function Footer() {
                 <Logo />
               </div>
               <p className="small" style={{ marginTop: 12, maxWidth: '30ch' }}>
-                Liga talentos com fãs: música, vídeos e experiências exclusivas com os teus artistas.
+                Contrata artistas em pessoa: vídeos personalizados, chamadas, encontros e atuações exclusivas.
               </p>
               <div className="socials" aria-label="Redes sociais">
                 {SOCIALS.map((s) => (
@@ -55,9 +56,7 @@ export default async function Footer() {
             <div>
               <h4>Descobrir</h4>
               <Link href="/artistas">Artistas</Link>
-              <Link href="/experiencias">Experiências</Link>
-              <Link href="/musicas">Músicas</Link>
-              <Link href="/videos">Vídeos</Link>
+              <Link href="/experiencias">Serviços</Link>
             </div>
             <div>
               <h4>Plataforma</h4>

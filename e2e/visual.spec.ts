@@ -18,7 +18,7 @@ test('elementos do mockup presentes e navegáveis', async ({ page }) => {
   await expect(page.locator('header .logo', { hasText: 'NHÁ ARTISTA' })).toBeVisible();
 
   // Menu principal (ordem do mockup)
-  for (const item of ['Início', 'Artistas', 'Experiências', 'Músicas', 'Vídeos', 'Sobre', 'Ajuda']) {
+  for (const item of ['Início', 'Artistas', 'Serviços', 'Sobre', 'Ajuda']) {
     await expect(page.locator('.site-nav a', { hasText: item })).toBeVisible();
   }
 
@@ -29,7 +29,7 @@ test('elementos do mockup presentes e navegáveis', async ({ page }) => {
   // Hero: frase + botões
   await expect(page.locator('h1', { hasText: /experiências/i })).toBeVisible();
   await expect(page.locator('.hero-actions a', { hasText: 'Explorar artistas' })).toBeVisible();
-  await expect(page.locator('.hero-actions a', { hasText: 'Ver vídeos' })).toBeVisible();
+  await expect(page.locator('.hero-actions a', { hasText: 'Ver serviços' })).toBeVisible();
 
   // Assinatura manuscrita do mockup
   await expect(page.locator('.hero-deco-a', { hasText: 'Nhá Artista' })).toBeVisible();
@@ -42,17 +42,16 @@ test('elementos do mockup presentes e navegáveis', async ({ page }) => {
 
   // Secções
   await expect(page.locator('.section-title', { hasText: 'Artistas em destaque' })).toBeVisible();
-  await expect(page.locator('.section-title', { hasText: 'Experiências disponíveis' })).toBeVisible();
+  await expect(page.locator('.section-title', { hasText: 'Serviços para contratar' })).toBeVisible();
   await expect(page.locator('a.link-mais, .section-head a').first()).toBeVisible(); // «Ver todos →»
 
   // CTA membro do mockup
   await expect(page.locator('.cta-member', { hasText: 'Torna-te membro' })).toBeVisible();
   await expect(page.locator('.cta-member a', { hasText: 'Registar agora' })).toBeVisible();
 
-  // Painel de música (navy) com playlist
-  const painel = page.locator('#player-panel');
-  await expect(painel).toBeVisible();
-  await expect(painel).toContainText('Música em Reprodução');
+  // Conceito: a música não é produto — sem painel de música na homepage
+  await expect(page.locator('#player-panel')).toHaveCount(0);
+  await expect(page.locator('.playerbar')).toHaveCount(0);
 
   // Barra de confiança: os 4 itens do mockup
   const confianca = page.locator('.trustbar');
@@ -68,7 +67,7 @@ test('elementos do mockup presentes e navegáveis', async ({ page }) => {
   await expect(page.locator('.site-footer a', { hasText: 'Privacidade' })).toBeVisible();
 
   // Navegação: cada link do menu leva a páginas reais (sem 404)
-  for (const [link, path] of [['Artistas', '/artistas'], ['Experiências', '/experiencias'], ['Músicas', '/musicas'], ['Vídeos', '/videos'], ['Sobre', '/sobre'], ['Ajuda', '/ajuda']]) {
+  for (const [link, path] of [['Artistas', '/artistas'], ['Serviços', '/experiencias'], ['Sobre', '/sobre'], ['Ajuda', '/ajuda']]) {
     await page.locator('.site-nav a', { hasText: link }).click();
     // o dev server compila a rota no primeiro acesso (até ~13 s): espera
     // longa e determinística pela navegação, sem adormecer
@@ -81,31 +80,16 @@ test('elementos do mockup presentes e navegáveis', async ({ page }) => {
   await page.screenshot({ path: 'e2e-results/mockup-home-1440.png', fullPage: true });
 });
 
-test('leitor de música funciona de ponta a ponta', async ({ page }) => {
+test('conceito: música não é produto (sem páginas de música; perfil é o palco)', async ({ page }) => {
+  // as antigas listas globais mandam para o catálogo de artistas
   await page.goto('/musicas');
-  await expect(page.locator('h1', { hasText: 'Músicas' })).toBeVisible();
-  // com ou sem músicas: lista de faixas OU estado vazio honesto
-  const faixas = page.locator('.track');
-  if (await faixas.count() > 0) {
-    await faixas.first().click();
-    const barra = page.locator('.playerbar');
-    await expect(barra).toBeVisible({ timeout: 10_000 });
-    await expect(barra.locator('.meta .a')).toContainText(/./);
-    // progresso fica no DOM e a reprodução avança (áudio real): espera
-    // determinística de que o tempo mostre a duração e se mexa
-    const inicial = (await barra.locator('.player-time').textContent()) ?? '';
-    await page.waitForFunction(
-      (antes) => {
-        const t = document.querySelector('.playerbar .player-time')?.textContent ?? '';
-        return /\d:\d\d \/ \d:\d\d/.test(t) && t !== antes;
-      },
-      inicial,
-      { timeout: 15_000 },
-    );
-    const tempo = await barra.locator('.player-time').textContent();
-    expect(tempo, 'tempo de leitura aparece na barra').toMatch(/\d:\d\d \/ \d:\d\d/);
-  } else {
-    await expect(page.locator('.empty')).toBeVisible();
+  await page.waitForURL('**/artistas');
+  await page.goto('/videos');
+  await page.waitForURL('**/artistas');
+  // sem leitor global em páginas públicas
+  for (const path of ['/', '/artistas', '/experiencias']) {
+    await page.goto(path, { waitUntil: 'networkidle' });
+    await expect(page.locator('.playerbar')).toHaveCount(0);
   }
 });
 
@@ -114,7 +98,7 @@ test('auditoria de desbordamento a 390px (regra do dono)', async ({ page }) => {
   test.setTimeout(300_000);
   await page.setViewportSize({ width: 390, height: 844 });
 
-  const pages = ['/', '/artistas', '/experiencias', '/musicas', '/videos', '/sobre', '/ajuda', '/entrar', '/registar', '/registar/artista', '/termos', '/privacidade'];
+  const pages = ['/', '/artistas', '/experiencias', '/sobre', '/ajuda', '/entrar', '/registar', '/registar/artista', '/termos', '/privacidade'];
   const comBug: string[] = [];
 
   for (const path of pages) {

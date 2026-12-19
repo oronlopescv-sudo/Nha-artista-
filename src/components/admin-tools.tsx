@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { flash } from '@/components/action-button';
 
@@ -233,11 +233,11 @@ export function ManualPayButton({ paymentId }: { paymentId: number }) {
       className="btn btn-ok btn-sm"
       disabled={busy}
       onClick={async () => {
-        if (!window.confirm('Confirmas que RECEBESTE o dinheiro desta reserva?')) return;
+        if (!window.confirm('Confirmas que RECEBESTE o dinheiro desta encomenda?')) return;
         setBusy(true);
         try {
           await postAdmin({ action: 'manual-marcar-pago', paymentId });
-          flash('Reserva ficou paga — artista avisado.');
+          flash('Encomenda ficou paga — artista avisado.');
           router.refresh();
         } catch (er) {
           flash(er instanceof Error ? er.message : 'Falhou.', true);
@@ -280,6 +280,61 @@ export function DenunciaResolveForm({ reportId }: { reportId: number }) {
         aria-label="Resolução"
       />
       <button className="btn btn-ok btn-sm" disabled={busy}>Resolver</button>
+    </form>
+  );
+}
+
+/** Adicionar música autorizada ao perfil de um artista (ficheiro de áudio, gerido pela equipa). */
+export function MusicaAddForm({ artists }: { artists: { id: number; name: string }[] }) {
+  const router = useRouter();
+  const fRef = useRef<HTMLFormElement | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  return (
+    <form
+      ref={fRef}
+      className="card"
+      style={{ padding: 16, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-start' }}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const fd = new FormData(form);
+        fd.set('action', 'musica-add');
+        setBusy(true);
+        setError('');
+        try {
+          const r = await fetch('/api/admin', { method: 'POST', body: fd });
+          const d = (await r.json()) as { error?: string };
+          if (!r.ok) throw new Error(d.error ?? 'Falhou.');
+          flash('Música adicionada.');
+          form.reset();
+          router.refresh();
+        } catch (er) {
+          setError(er instanceof Error ? er.message : 'Falhou.');
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <div className="field" style={{ flex: '1 1 220px', marginTop: 0 }}>
+        <label htmlFor="ma-artist">Artista</label>
+        <select id="ma-artist" name="artistId" required>
+          {artists.map((a) => (
+            <option key={a.id} value={a.id}>{a.name}</option>
+          ))}
+        </select>
+      </div>
+      <div className="field" style={{ flex: '1 1 220px', marginTop: 0 }}>
+        <label htmlFor="ma-title">Título</label>
+        <input id="ma-title" name="title" required minLength={2} maxLength={180} style={{ minWidth: 180 }} />
+      </div>
+      <div className="field" style={{ flex: '1 1 260px', marginTop: 0 }}>
+        <label htmlFor="ma-file">Ficheiro de áudio</label>
+        <input id="ma-file" name="file" type="file" accept="audio/*" required />
+      </div>
+      <button className="btn btn-gold" style={{ marginTop: 24 }} disabled={busy}>{busy ? 'A enviar…' : 'Adicionar música'}</button>
+      {error ? <p className="err" style={{ width: '100%' }}>{error}</p> : null}
     </form>
   );
 }

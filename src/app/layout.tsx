@@ -5,7 +5,6 @@ import { getSessionUser } from '@/lib/auth';
 import { one } from '@/lib/db';
 import Header from '@/components/header';
 import Footer from '@/components/footer';
-import { PlayerProvider, PlayerBar } from '@/components/player';
 
 const sans = Manrope({
   subsets: ['latin', 'latin-ext'],
@@ -22,7 +21,7 @@ const hand = Caveat({
 
 export const metadata: Metadata = {
   title: { default: 'Nhá Artista', template: '%s — Nhá Artista' },
-  description: 'Descobre talentos e vive experiências exclusivas — música, chamadas de vídeo e encontros, tudo num só lugar.',
+  description: 'Descobre artistas e contrata experiências exclusivas — vídeos personalizados, chamadas e encontros, tudo num só lugar.',
 };
 
 export const viewport: Viewport = {
@@ -47,12 +46,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="pt" className={`${sans.variable} ${hand.variable}`}>
       <body>
-        <PlayerProvider>
-          <Header user={user} unread={unread} />
-          {children}
-          <Footer />
-          <PlayerBar />
-        </PlayerProvider>
+        <Header user={user} unread={unread} />
+        {children}
+        <Footer />
       </body>
     </html>
   );

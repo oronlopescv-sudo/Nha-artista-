@@ -7,7 +7,7 @@ import { AvaliarForm } from '@/components/fan-tools';
 import { ActionButton } from '@/components/action-button';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Minhas reservas' };
+export const metadata = { title: 'Minhas encomendas' };
 
 export default async function ContaReservas() {
   const user = await getSessionUser();
@@ -27,17 +27,17 @@ export default async function ContaReservas() {
 
   return (
     <PanelShell
-      title="Minhas reservas"
+      title="Minhas encomendas"
       nav={[
         { href: '/conta', label: 'Visão geral' },
-        { href: '/conta/reservas', label: 'Reservas' },
+        { href: '/conta/reservas', label: 'Encomendas' },
         { href: '/conta/favoritos', label: 'Favoritos' },
         { href: '/conta/notificacoes', label: 'Notificações' },
         { href: '/conta/definicoes', label: 'Definições' },
       ]}
     >
       {rows.length === 0 ? (
-        <EmptyState title="Sem reservas" text="Quando reservares uma experiência, elas aparecem aqui com o estado do pagamento." href="/experiencias" cta="Ver experiências" icon="play" />
+        <EmptyState title="Sem encomendas" text="Quando contratares um serviço, as encomendas aparecem aqui com o estado do pagamento." href="/experiencias" cta="Ver serviços" icon="play" />
       ) : (
         <div style={{ display: 'grid', gap: 12 }}>
           {rows.map((b) => (
@@ -78,7 +78,7 @@ export default async function ContaReservas() {
                     body={{ action: 'cancelar', bookingId: b.id }}
                     label="Cancelar"
                     className="btn btn-sm btn-bad"
-                    confirmText="Cancelar esta reserva?"
+                    confirmText="Cancelar esta encomenda?"
                   />
                 </div>
               ) : null}

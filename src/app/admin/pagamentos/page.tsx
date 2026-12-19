@@ -12,8 +12,9 @@ const NAV = [
   { href: '/admin/artistas', label: 'Artistas' },
   { href: '/admin/utilizadores', label: 'Utilizadores' },
   { href: '/admin/categorias', label: 'Categorias' },
-  { href: '/admin/experiencias', label: 'Experiências' },
-  { href: '/admin/reservas', label: 'Reservas' },
+  { href: '/admin/experiencias', label: 'Serviços' },
+  { href: '/admin/musicas', label: 'Músicas' },
+  { href: '/admin/reservas', label: 'Encomendas' },
   { href: '/admin/pagamentos', label: 'Pagamentos' },
   { href: '/admin/avaliacoes', label: 'Avaliações' },
   { href: '/admin/denuncias', label: 'Denúncias' },
@@ -85,7 +86,7 @@ export default async function AdminPagamentos() {
       {payoutsPendentes.length > 0 ? (
         <div className="table-scroll" style={{ marginBottom: 20 }}>
           <table className="nha">
-            <thead><tr><th>Artista</th><th>Reserva</th><th>Valor</th><th>Desde</th><th>Marcar paga</th></tr></thead>
+            <thead><tr><th>Artista</th><th>Encomenda</th><th>Valor</th><th>Desde</th><th>Marcar paga</th></tr></thead>
             <tbody>
               {payoutsPendentes.map((p) => (
                 <tr key={p.id}>
@@ -111,7 +112,7 @@ export default async function AdminPagamentos() {
           <div className="box-t"><h3 style={{ fontSize: 18 }}>Histórico pago aos artistas</h3></div>
           <div className="table-scroll" style={{ marginBottom: 20 }}>
             <table className="nha">
-              <thead><tr><th>Artista</th><th>Reserva</th><th>Valor</th><th>Referência</th><th>Pago em</th></tr></thead>
+              <thead><tr><th>Artista</th><th>Encomenda</th><th>Valor</th><th>Referência</th><th>Pago em</th></tr></thead>
               <tbody>
                 {payoutsPagos.map((p) => (
                   <tr key={p.id}>
@@ -132,7 +133,7 @@ export default async function AdminPagamentos() {
       {historico.length > 0 ? (
         <div className="table-scroll">
           <table className="nha">
-            <thead><tr><th>Reserva</th><th>Método</th><th>Valor</th><th>Estado</th><th>Ref externo</th><th>Data</th></tr></thead>
+            <thead><tr><th>Encomenda</th><th>Método</th><th>Valor</th><th>Estado</th><th>Ref externo</th><th>Data</th></tr></thead>
             <tbody>
               {historico.map((p) => (
                 <tr key={p.id}>

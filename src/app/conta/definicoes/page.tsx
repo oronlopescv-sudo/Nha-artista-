@@ -14,7 +14,7 @@ export default async function ContaDefinicoes() {
       title="Definições da conta"
       nav={[
         { href: '/conta', label: 'Visão geral' },
-        { href: '/conta/reservas', label: 'Reservas' },
+        { href: '/conta/reservas', label: 'Encomendas' },
         { href: '/conta/favoritos', label: 'Favoritos' },
         { href: '/conta/notificacoes', label: 'Notificações' },
         { href: '/conta/definicoes', label: 'Definições' },

@@ -36,8 +36,9 @@ export default async function AdminHome() {
     { href: '/admin/artistas', label: 'Artistas' },
     { href: '/admin/utilizadores', label: 'Utilizadores' },
     { href: '/admin/categorias', label: 'Categorias' },
-    { href: '/admin/experiencias', label: 'Experiências' },
-    { href: '/admin/reservas', label: 'Reservas' },
+    { href: '/admin/experiencias', label: 'Serviços' },
+    { href: '/admin/musicas', label: 'Músicas' },
+    { href: '/admin/reservas', label: 'Encomendas' },
     { href: '/admin/pagamentos', label: 'Pagamentos' },
     { href: '/admin/avaliacoes', label: 'Avaliações' },
     { href: '/admin/denuncias', label: 'Denúncias' },
@@ -58,7 +59,7 @@ export default async function AdminHome() {
       <div className="stats" style={{ marginBottom: 18 }}>
         <div className="stat card"><div className="v">{stats?.artistes ?? '0'}</div><div className="l">Artistas aprovados</div></div>
         <div className="stat card"><div className="v">{stats?.fans ?? '0'}</div><div className="l">Fãs com conta</div></div>
-        <div className="stat card"><div className="v">{stats?.exps ?? '0'}</div><div className="l">Experiências ativas</div></div>
+        <div className="stat card"><div className="v">{stats?.exps ?? '0'}</div><div className="l">Serviços ativos</div></div>
         <div className="stat card"><div className="v">{stats?.obras ?? '0'}</div><div className="l">Músicas e vídeos</div></div>
       </div>
 
@@ -75,7 +76,7 @@ export default async function AdminHome() {
             </table>
           </div>
           <p className="muted small" style={{ marginTop: 8 }}>
-            Reservas abertas (sem pagamento): <strong>{stats?.res_ab ?? '0'}</strong> — vê nas <a href="/admin/reservas" style={{ fontWeight: 700 }}>reservas</a>.
+            Encomendas abertas (sem pagamento): <strong>{stats?.res_ab ?? '0'}</strong> — vê nas <a href="/admin/reservas" style={{ fontWeight: 700 }}>encomendas</a>.
           </p>
         </div>
         <div>

@@ -79,8 +79,8 @@ export async function POST(req: Request) {
           userId: bk.artist_user,
           toEmail: bk.artist_email,
           kind: 'pagamento',
-          title: `Reserva paga — ${bk.title}`,
-          body: `A reserva ${bk.reference} ficou paga. Confirma a tua disponibilidade no painel.`,
+          title: `Encomenda paga — ${bk.title}`,
+          body: `A encomenda ${bk.reference} ficou paga. Confirma a tua disponibilidade no painel.`,
           link: '/painel/reservas',
         });
         if (bk.fan_email) {
@@ -89,7 +89,7 @@ export async function POST(req: Request) {
             toEmail: bk.fan_email,
             kind: 'pagamento',
             title: `Pagamento confirmado — ${bk.title}`,
-            body: `A reserva ${bk.reference} está paga. O artista vai confirmar.`,
+            body: `A encomenda ${bk.reference} está paga. O artista vai confirmar.`,
             link: '/conta/reservas',
           });
         }

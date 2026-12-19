@@ -1,21 +1,14 @@
 import Link from 'next/link';
 import { q } from '@/lib/db';
 import { getSetting } from '@/lib/settings';
-import { eur } from '@/lib/format';
-import { fileUrl, EmptyState, kindLabel } from '@/components/ui';
+import { fileUrl, EmptyState } from '@/components/ui';
 import { ArtistCard, ExpCard, TrustBar, type ArtistCardData, type ExpCardData } from '@/components/cards';
-import { MusicPanel } from '@/components/music-panel';
-import type { Song } from '@/components/player';
 import { IconStar, IconArrowR } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
 
-type WorkRow = {
-  id: number; title: string; artist_name: string; artist_slug: string; storage_path: string | null; photo_path: string | null; artist_names: string;
-};
-
 async function loadPageData() {
-  const [featured, populares, novas, exps, musicas, videos, quotes, tagline] = await Promise.all([
+  const [featured, populares, exps, quotes, tagline] = await Promise.all([
     q<ArtistCardData & { popularity: number }>(
       `SELECT a.id, a.slug, a.artistic_name, a.country, a.photo_path, a.featured, a.popularity
        FROM artists a WHERE a.status = 'approved'
@@ -25,27 +18,11 @@ async function loadPageData() {
       `SELECT a.id, a.slug, a.artistic_name, a.country, a.photo_path, a.featured, a.popularity
        FROM artists a WHERE a.status = 'approved' ORDER BY a.popularity DESC, a.created_at DESC LIMIT 4 OFFSET 0`,
     ),
-    q<ArtistCardData & { popularity: number }>(
-      `SELECT a.id, a.slug, a.artistic_name, a.country, a.photo_path, a.featured, false AS featured_marker
-       FROM artists a WHERE a.status = 'approved' ORDER BY a.created_at DESC LIMIT 4 OFFSET 0`,
-    ),
     q(
       `SELECT e.id, e.kind, e.title, e.description, e.price_cents, a.slug AS artist_slug, a.artistic_name AS artist_name
        FROM experiences e JOIN artists a ON a.id = e.artist_id
        WHERE e.status = 'active' AND a.status = 'approved'
        ORDER BY e.created_at DESC LIMIT 8`,
-    ),
-    q<WorkRow>(
-      `SELECT w.id, w.title, w.storage_path, a.artistic_name AS artist_name, a.slug AS artist_slug, a.artistic_name AS artist_names, a.photo_path
-       FROM works w JOIN artists a ON a.id = w.artist_id
-       WHERE w.kind = 'music' AND w.status = 'published' AND a.status = 'approved'
-       ORDER BY w.plays DESC, w.created_at DESC LIMIT 8`,
-    ),
-    q<WorkRow>(
-      `SELECT w.id, w.title, w.storage_path, a.artistic_name AS artist_name, a.slug AS artist_slug, a.artistic_name AS artist_names, a.photo_path
-       FROM works w JOIN artists a ON a.id = w.artist_id
-       WHERE w.kind = 'video' AND w.status = 'published' AND a.status = 'approved'
-       ORDER BY w.created_at DESC LIMIT 8`,
     ),
     q<{ comment: string; rating: number; fan_name: string; artist_name: string; artist_slug: string }>(
       `SELECT r.comment, r.rating, u.name AS fan_name, a.artistic_name AS artist_name, a.slug AS artist_slug
@@ -55,29 +32,14 @@ async function loadPageData() {
     ),
     getSetting('hero_tagline'),
   ]);
-  return { featured, populares, novas, exps, musicas, videos, quotes, tagline };
+  return { featured, populares, exps, quotes, tagline };
 }
 
 export default async function Home() {
-  const { featured, populares, exps, musicas, videos, quotes, tagline } = await loadPageData();
-  const heroTagline = tagline || 'Descobre os melhores artistas e vive experiências exclusivas!';
+  const { featured, populares, exps, quotes, tagline } = await loadPageData();
+  const heroTagline = tagline || 'Descobre os melhores artistas e contrata experiências exclusivas!';
   const destaque = featured.slice(0, 6);
   const popularesList = populares.filter((p) => !destaque.some((d) => d.slug === p.slug));
-
-  const songs: Song[] = musicas.map((m) => ({
-    id: m.id,
-    title: m.title,
-    artist: m.artist_name,
-    artistSlug: m.artist_slug,
-    src: m.storage_path ? fileUrl(m.storage_path)! : '',
-    thumb: fileUrl(m.photo_path),
-  })).filter((s) => s.src);
-  const vidList = videos.map((v) => ({
-    id: v.id,
-    title: v.title,
-    artist: v.artist_name,
-    artistSlug: v.artist_slug,
-  }));
 
   return (
     <main>
@@ -108,15 +70,15 @@ export default async function Home() {
               {heroTagline.includes('exclusivas!') ? <span className="gold">exclusivas!</span> : null}
             </h1>
             <p className="lead">
-              Música, encontros e experiências com os teus artistas — tudo num só lugar.
+              Vídeos personalizados, chamadas e encontros com os teus artistas — contrata tudo num só lugar.
             </p>
             <div className="hero-actions">
               <Link className="btn btn-gold" href="/artistas">Explorar artistas</Link>
-              <Link className="btn btn-ghost" href="/videos">Ver vídeos</Link>
+              <Link className="btn btn-ghost" href="/experiencias">Ver serviços</Link>
             </div>
           </div>
         </div>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'MusicGroup', name: 'Nhá Artista' }) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: 'Nhá Artista' }) }} />
       </section>
 
       {/* Pesquisa + filtros rápidos (mockup) */}
@@ -129,9 +91,9 @@ export default async function Home() {
             </form>
             <div className="chips">
               <Link className="chip" href="/artistas" aria-pressed="true">✦ Todos</Link>
-              <Link className="chip chip-blue" href="/musicas">♪ Músicas</Link>
-              <Link className="chip" href="/artistas?sort=novos">🌍 Novos</Link>
+              <Link className="chip chip-blue" href="/experiencias">⤳ Serviços</Link>
               <Link className="chip" href="/artistas?sort=populares">★ Populares</Link>
+              <Link className="chip" href="/artistas?sort=novos">🌍 Novos</Link>
             </div>
           </div>
         </div>
@@ -168,13 +130,13 @@ export default async function Home() {
 
       {popularesList.length > 0 && popularSection(popularesList)}
 
-      {/* EXPERIÊNCIAS + CTA MEMBRO */}
+      {/* SERVIÇOS PARA CONTRATAR + CTA MEMBRO */}
       <section className="section" id="experiencias">
         <div className="wrap">
           <div className="section-head">
             <span className="section-title">
               <IconStar size={22} style={{ color: 'var(--gold)' }} />
-              Experiências disponíveis
+              Serviços para contratar
             </span>
             <Link className="muted small" href="/experiencias" style={{ fontWeight: 700, textDecoration: 'none' }}>
               Ver todos <IconArrowR size={15} style={{ verticalAlign: -2 }} />
@@ -190,8 +152,8 @@ export default async function Home() {
                 </div>
               ) : (
                 <EmptyState
-                  title="As experiências entram aqui"
-                  text="Chamadas de vídeo, vídeos personalizados, encontros — cada artista configura as suas próprias ofertas."
+                  title="Os serviços entram aqui"
+                  text="Vídeos personalizados, chamadas, encontros — cada artista configura as suas próprias ofertas, com preço e condições."
                   href="/artistas"
                   cta="Descobrir artistas"
                 />
@@ -201,50 +163,12 @@ export default async function Home() {
               <div className="txt">
                 <span className="script-mark" style={{ color: '#e9c569' }}>Torna-te membro<br />da Nhá Artista!</span>
                 <p className="small" style={{ color: '#c9cedb', margin: 0 }}>
-                  Acede a conteúdos exclusivos, reservas especiais e muito mais.
+                  Acede a conteúdos exclusivos, contratações especiais e muito mais.
                 </p>
                 <Link className="btn btn-gold" href="/registar">Registar agora</Link>
               </div>
               <div className="art" aria-hidden="true" />
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* MÚSICAS + PLAYER (dois colunas como mockup) */}
-      <section className="section">
-        <div className="wrap">
-          <div className="two-col">
-            <div>
-              <div className="section-head">
-                <span className="section-title">♪ Músicas & vídeos</span>
-                <Link className="muted small" href="/musicas" style={{ fontWeight: 700, textDecoration: 'none' }}>
-                  Ver tudo <IconArrowR size={15} style={{ verticalAlign: -2 }} />
-                </Link>
-              </div>
-              {vidList.length === 0 && songs.length === 0 ? (
-                <EmptyState
-                  title="Aqui vêm as músicas e vídeos"
-                  text="Quando os artistas publicarem, ouves tudo aqui — no site, sem sair da página."
-                  icon="music"
-                  href="/registar/artista"
-                  cta="Publicar como artista"
-                />
-              ) : vidList.length === 0 ? null : (
-                <div className="grid grid-cards" style={{ marginBottom: 16 }}>
-                  {vidList.slice(0, 4).map((v) => (
-                    <Link key={v.id} href={`/videos/${v.id}`} className="card" style={{ padding: 14, textDecoration: 'none', display: 'flex', gap: 10, alignItems: 'center' }}>
-                      <span className="monogram" style={{ width: 46, height: 46, borderRadius: 9, flex: 'none', fontSize: 16 }}>▶</span>
-                      <span style={{ minWidth: 0 }}>
-                        <strong style={{ fontSize: 14 }}>{v.title}</strong>
-                        <span className="muted small" style={{ display: 'block' }}>{v.artist}</span>
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-            <MusicPanel songs={songs} />
           </div>
         </div>
       </section>

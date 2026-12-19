@@ -25,7 +25,7 @@ export default async function DisponibilidadePage() {
   return (
     <PanelShell nav={painelNav(badge)} title="Disponibilidade">
       <p className="muted small" style={{ marginTop: -6, marginBottom: 12 }}>
-        Abre as franjas em que estás disponível. Os fãs escolhem a franja quando reservam experiências
+        Abre as franjas em que estás disponível. Os fãs escolhem a franja quando contrata serviços
         com data (chamadas e encontros). Horário de Cabo Verde (UTC-1).
       </p>
       <SlotForm defaultDuration={30} />
@@ -35,7 +35,7 @@ export default async function DisponibilidadePage() {
         <div className="slot-grid">
           {slots.map((s) => (
             <span key={s.id} className={`slot ${s.booked_by ? 'taken' : ''}`} style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
-              {fmtDateTime(s.starts_at)}{s.booked_by ? ' — reservada' : ''}
+              {fmtDateTime(s.starts_at)}{s.booked_by ? ' — com encomenda' : ''}
               {!s.booked_by ? (
                 <ActionButton endpoint="/api/painel" body={{ action: 'slot-del', slotId: s.id }} label="✕" className="btn btn-sm btn-bad" confirmText="Apagar esta franja?" />
               ) : null}

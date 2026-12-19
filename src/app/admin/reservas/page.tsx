@@ -6,15 +6,16 @@ import { Badge } from '@/components/ui';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Admin — Reservas' };
+export const metadata = { title: 'Admin — Encomendas' };
 
 const NAV = [
   { href: '/admin', label: 'Visão geral' },
   { href: '/admin/artistas', label: 'Artistas' },
   { href: '/admin/utilizadores', label: 'Utilizadores' },
   { href: '/admin/categorias', label: 'Categorias' },
-  { href: '/admin/experiencias', label: 'Experiências' },
-  { href: '/admin/reservas', label: 'Reservas' },
+  { href: '/admin/experiencias', label: 'Serviços' },
+  { href: '/admin/musicas', label: 'Músicas' },
+  { href: '/admin/reservas', label: 'Encomendas' },
   { href: '/admin/pagamentos', label: 'Pagamentos' },
   { href: '/admin/avaliacoes', label: 'Avaliações' },
   { href: '/admin/denuncias', label: 'Denúncias' },
@@ -34,11 +35,11 @@ export default async function AdminReservas() {
   );
 
   return (
-    <PanelShell nav={NAV} title="Reservas">
+    <PanelShell nav={NAV} title="Encomendas">
       <div className="table-scroll">
         <table className="nha">
           <thead>
-            <tr><th>Ref</th><th>Experiência</th><th>Fã</th><th>Artista</th><th>Data</th><th>Preço</th><th>Comissão</th><th>Estado</th><th>Ações</th></tr>
+            <tr><th>Ref</th><th>Serviço</th><th>Fã</th><th>Artista</th><th>Data</th><th>Preço</th><th>Comissão</th><th>Estado</th><th>Ações</th></tr>
           </thead>
           <tbody>
             {rows.map((b) => (
@@ -67,7 +68,7 @@ export default async function AdminReservas() {
                 </td>
               </tr>
             ))}
-            {rows.length === 0 ? <tr><td colSpan={9} className="muted">Sem reservas registadas.</td></tr> : null}
+            {rows.length === 0 ? <tr><td colSpan={9} className="muted">Sem encomendas registadas.</td></tr> : null}
           </tbody>
         </table>
       </div>

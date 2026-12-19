@@ -23,7 +23,7 @@ export default async function ContaFavoritos() {
       title="Favoritos"
       nav={[
         { href: '/conta', label: 'Visão geral' },
-        { href: '/conta/reservas', label: 'Reservas' },
+        { href: '/conta/reservas', label: 'Encomendas' },
         { href: '/conta/favoritos', label: 'Favoritos' },
         { href: '/conta/notificacoes', label: 'Notificações' },
         { href: '/conta/definicoes', label: 'Definições' },

@@ -6,6 +6,7 @@ import { getSessionUser } from '@/lib/auth';
 import { fileUrl, Monogram, kindLabel, EmptyState, Stars, Badge } from '@/components/ui';
 import { ExpCard, type ExpCardData } from '@/components/cards';
 import { TrackList, VideoTile, type TrackData } from '@/components/track-list';
+import { ProfilePlayer } from '@/components/profile-player';
 import { ArtistaSocial, FavoriteButton, ReportButton } from '@/components/artist-tools';
 import { fmtDateTime } from '@/lib/format';
 import { IconCalendar } from '@/components/icons';
@@ -31,9 +32,9 @@ export default async function ArtistProfile({ params }: { params: Promise<{ slug
   const { slug } = await params;
 
   const artist = await one<{
-    id: number; artistic_name: string; country: string; tagline: string; bio: string; photo_path: string | null; cover_path: string | null; social_links: Record<string, string>; featured: boolean; category_name: string | null; category_slug: string | null;
+    id: number; artistic_name: string; country: string; tagline: string; bio: string; photo_path: string | null; cover_path: string | null; social_links: Record<string, string>; featured: boolean; music_enabled: boolean; category_name: string | null; category_slug: string | null;
   }>(
-    `SELECT a.id, a.artistic_name, a.country, a.tagline, a.bio, a.photo_path, a.cover_path, a.social_links, a.featured, c.name AS category_name, c.slug AS category_slug
+    `SELECT a.id, a.artistic_name, a.country, a.tagline, a.bio, a.photo_path, a.cover_path, a.social_links, a.featured, a.music_enabled, c.name AS category_name, c.slug AS category_slug
      FROM artists a LEFT JOIN categories c ON c.id = a.category_id
      WHERE a.slug = $1 AND a.status = 'approved'`,
     [slug],
@@ -122,7 +123,7 @@ export default async function ArtistProfile({ params }: { params: Promise<{ slug
               <h1 style={{ fontSize: 'clamp(24px,4vw,34px)' }}>{artist.artistic_name}</h1>
               <div className="muted small" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 4 }}>
                 {artist.country ? <span>🌍 {artist.country}</span> : null}
-                {artist.category_name ? <Link href={`/artistas?categoria=${artist.category_slug}`}>♪ {artist.category_name}</Link> : null}
+                {artist.category_name ? <span>♪ {artist.category_name}</span> : null}
                 {nReviews > 0 ? (
                   <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
                     <Stars rating={avgRating} size={14} />
@@ -153,9 +154,9 @@ export default async function ArtistProfile({ params }: { params: Promise<{ slug
         </div>
       ) : null}
 
-      {/* experiências */}
+      /* serviços para contratar */
       <div className="wrap section" style={{ paddingTop: artist.bio ? 8 : undefined }}>
-        <h2 style={{ fontSize: 21, marginBottom: 12 }}>Experiências para reservar</h2>
+        <h2 style={{ fontSize: 21, marginBottom: 12 }}>Serviços para contratar</h2>
         {exps.length > 0 ? (
           <div className="grid grid-cards">
             {expsCards.map((e) => (
@@ -164,8 +165,8 @@ export default async function ArtistProfile({ params }: { params: Promise<{ slug
           </div>
         ) : (
           <EmptyState
-            title="Ainda sem experiências públicas"
-            text="Quando o artista publicar experiências, aparecem aqui com preço e botão para reservar."
+            title="Ainda sem serviços públicos"
+            text="Quando o artista publicar serviços, aparecem aqui com preço e botão para contratar."
           />
         )}
       </div>
@@ -176,10 +177,10 @@ export default async function ArtistProfile({ params }: { params: Promise<{ slug
           <h2 style={{ fontSize: 21, marginBottom: 4 }}>
             <IconCalendar size={19} style={{ verticalAlign: -3, color: 'var(--gold-strong)' }} /> Próximas franjas livres
           </h2>
-          <p className="muted small" style={{ margin: '0 0 10px' }}>Horário de Cabo Verde (UTC-1). Escolhe dentro da experiência certa.</p>
+          <p className="muted small" style={{ margin: '0 0 10px' }}>Horário de Cabo Verde (UTC-1). Escolhe dentro do serviço certo.</p>
           <div className="slot-grid">
             {slots.map((s) => (
-              <a key={s.id} className="slot" href={`/experiencias?artista=${artist.id}#slot`} title="Reservar nesta franja">
+              <a key={s.id} className="slot" href={`/experiencias?artista=${artist.id}#slot`} title="Contratar nesta franja">
                 {fmtDateTime(s.starts_at)}
               </a>
             ))}
@@ -187,20 +188,20 @@ export default async function ArtistProfile({ params }: { params: Promise<{ slug
         </div>
       ) : null}
 
-      {/* músicas */}
-      <div className="wrap section" style={{ paddingTop: 0 }}>
-        <h2 style={{ fontSize: 21, marginBottom: 12 }}>Músicas</h2>
-        {musicas.length > 0 ? (
-          <TrackList tracks={musicas} />
-        ) : (
-          <EmptyState title="Ainda não há músicas publicadas" text={`Quando ${artist.artistic_name} publicar, ouves aqui no site, sem sair da página.`} />
-        )}
-      </div>
+      {/* músicas — reprodutor opcional, ligado pelo administrador para este artista */}
+      {artist.music_enabled && musicas.length > 0 ? (
+        <div className="wrap section" style={{ paddingTop: 0 }}>
+          <h2 style={{ fontSize: 21, marginBottom: 12 }}>Músicas</h2>
+          <ProfilePlayer>
+            <TrackList tracks={musicas} />
+          </ProfilePlayer>
+        </div>
+      ) : null}
 
       {/* vídeos */}
       {videos.length > 0 ? (
         <div className="wrap section" style={{ paddingTop: 0 }}>
-          <h2 style={{ fontSize: 21, marginBottom: 12 }}>Vídeos</h2>
+          <h2 style={{ fontSize: 21, marginBottom: 12 }}>Vídeos de apresentação</h2>
           <div className="grid grid-cards">
             {(videos as Parameters<typeof VideoTile>[0]['v'][]).map((v) => (
               <VideoTile key={v.id} v={v} />
@@ -244,7 +245,7 @@ export default async function ArtistProfile({ params }: { params: Promise<{ slug
             ))}
           </div>
         ) : (
-          <EmptyState title="Sem avaliações ainda" text="As avaliações de fãs aparecem aqui após experiências concluídas." />
+          <EmptyState title="Sem avaliações ainda" text="As avaliações de fãs aparecem aqui após contratações concluídas." />
         )}
       </div>
     </main>

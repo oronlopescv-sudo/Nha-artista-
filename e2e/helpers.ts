@@ -52,18 +52,36 @@ export async function loginByUi(page: Page, email: string, password: string) {
   await page.waitForURL((u) => !u.pathname.startsWith('/entrar'), { timeout: 15_000 });
 }
 
-/** Sobe o WAV de treino como música do artista (via UI real). */
+/** O artista sobe a sua própria música no painel (via UI real). */
 export async function uploadMusicByUi(page: Page, title: string) {
   await page.goto('/painel/publicacoes');
   await page.fill('#t-music', title);
   await page.setInputFiles('#f-music', 'e2e/fixtures/sonho-real.wav');
   await page.click('form:has(#t-music) button:has-text("Publicar")');
-  await expect(page.getByText('Música publicada.').or(page.getByText('música publicada'))).toBeVisible({ timeout: 15_000 }).catch(() => {});
   // confirma na lista
   await expect(page.locator('.noti .tit', { hasText: title }).first()).toBeVisible({ timeout: 15_000 });
 }
 
-export async function createExperienceByUi(
+/** Uploads da equipa: admin adiciona música autorizada ao perfil do artista. */
+export async function musicaAutorizadaByUi(page: Page, artistName: string, title: string) {
+  await page.goto('/admin/musicas');
+  await page.selectOption('#ma-artist', { label: artistName });
+  await page.fill('#ma-title', title);
+  await page.setInputFiles('#ma-file', 'e2e/fixtures/sonho-real.wav');
+  await page.click('button:has-text("Adicionar música")');
+  await expect(page.getByText('Música adicionada.').first()).toBeVisible({ timeout: 12_000 });
+}
+
+/** O admin liga o reprodutor de música do artista no separador Artistas. */
+export async function ligaMusicaByUi(page: Page, artistName: string) {
+  await page.goto('/admin/artistas');
+  const row = page.locator('tr', { hasText: artistName }).first();
+  await expect(row).toBeVisible({ timeout: 15_000 });
+  await row.getByRole('button', { name: 'Ligar música' }).click();
+  await expect(page.getByText('Feito.').first()).toBeVisible({ timeout: 12_000 });
+}
+
+export async function createServiceByUi(
   page: Page,
   data: { title: string; kind: string; price: string; mode?: 'slot' | 'anytime' },
 ) {
@@ -75,7 +93,7 @@ export async function createExperienceByUi(
   if (data.mode) {
     // vídeo personalizado é sempre 'anytime'
   }
-  await page.click('form:has(#ti-n) button:has-text("Criar experiência")');
+  await page.click('form:has(#ti-n) button:has-text("Criar serviço")');
   await expect(page.locator('.card', { hasText: data.title }).first()).toBeVisible({ timeout: 15_000 });
 }
 

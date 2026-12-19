@@ -4,7 +4,7 @@ import { hashPassword } from '@/lib/auth';
 import { parsePrice, slugify } from '@/lib/format';
 import { notify, logActivity } from '@/lib/notif';
 import { setSetting } from '@/lib/settings';
-import { deleteUpload } from '@/lib/files';
+import { saveUpload, deleteUpload } from '@/lib/files';
 import crypto from 'node:crypto';
 
 const EMAIL_TEST = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -13,6 +13,32 @@ export async function POST(req: Request) {
   const auth = await apiRole('admin');
   if (!auth.ok) return auth.res;
   const admin = auth.user;
+
+  /* uploads do administrador (música autorizada) tocam o disco */
+  const contentType = req.headers.get('content-type') ?? '';
+  if (contentType.includes('multipart/form-data')) {
+    const fd = await req.formData();
+    const action = String(fd.get('action') ?? '');
+    if (action === 'musica-add') {
+      const artistId = Number(fd.get('artistId') ?? 0);
+      const title = String(fd.get('title') ?? '').trim().slice(0, 180);
+      const file = fd.get('file');
+      const artist = await one<{ artistic_name: string }>(`SELECT artistic_name FROM artists WHERE id = $1`, [artistId]);
+      if (!artist) return errJson('Artista não encontrado.', 404);
+      if (title.length < 2) return errJson('Diz o título da música.');
+      if (!(file instanceof File) || file.size === 0) return errJson('Escolhe o ficheiro de áudio.');
+      const saved = await saveUpload(file);
+      if (!saved.ok) return errJson(saved.error);
+      await q(
+        `INSERT INTO works (artist_id, kind, source, title, storage_path, status) VALUES ($1, 'music', 'upload', $2, $3, 'published')`,
+        [artistId, title, saved.storagePath],
+      );
+      await logActivity(admin.id, 'admin', 'musica-adicionada', `${title} — ${artist.artistic_name}`);
+      return json({ ok: true });
+    }
+    return errJson('Ação desconhecida.', 404);
+  }
+
   const body = await readJson<{
     action: string;
     artisticName?: string;
@@ -34,6 +60,7 @@ export async function POST(req: Request) {
     reviewId?: number;
     reportId?: number;
     resolution?: string;
+    obraId?: number;
     /** definições */
     commission_rate?: string;
     contact_email?: string;
@@ -91,7 +118,7 @@ export async function POST(req: Request) {
               userId: a.user_id,
               kind: 'artista-aprovado',
               title: 'Perfil de artista aprovado!',
-              body: 'Já podes publicar músicas, vídeos e experiências. Bem-vindo ao palco!',
+              body: 'Já podes publicar vídeos e criar serviços. Bem-vindo ao palco!',
               link: '/painel',
             });
             break;
@@ -105,6 +132,21 @@ export async function POST(req: Request) {
           case 'nao-destacar':
             await q(`UPDATE artists SET featured = $1 WHERE id = $2`, [body.status === 'destacar', artistId]);
             break;
+          case 'musica-ligar':
+          case 'musica-desligar': {
+            const ligar = body.status === 'musica-ligar';
+            await q(`UPDATE artists SET music_enabled = $1 WHERE id = $2`, [ligar, artistId]);
+            if (ligar) {
+              await notify({
+                userId: a.user_id,
+                kind: 'musica-ligada',
+                title: 'Reprodutor de música ligado',
+                body: 'As tuas músicas autorizadas tocam no teu perfil. A equipa gere a lista.',
+                link: '/painel',
+              });
+            }
+            break;
+          }
           case 'eliminar': {
             await tx(async (c) => {
               const works = await c.query(`SELECT storage_path, photo_path, cover_path FROM works w JOIN artists a ON w.artist_id = a.id WHERE artist_id = $1`, [artistId]);
@@ -173,7 +215,7 @@ export async function POST(req: Request) {
         else if (body.status === 'ativar') await q(`UPDATE experiences SET status = 'active' WHERE id = $1`, [eid]);
         else if (body.status === 'eliminar') {
           const used = await one(`SELECT id FROM bookings WHERE experience_id = $1`, [eid]);
-          if (used) return errJson('Já tem reservas — não pode ser apagada.', 409);
+          if (used) return errJson('Já tem encomendas — não pode ser apagada.', 409);
           await q(`DELETE FROM experiences WHERE id = $1`, [eid]);
         }
         await logActivity(admin.id, 'admin', `experiencia-${body.status}`, `id=${eid}`);
@@ -186,7 +228,7 @@ export async function POST(req: Request) {
           `SELECT id, reference, status, price_cents, artist_id, scheduled_at FROM bookings WHERE id = $1`,
           [bid],
         );
-        if (!bk) return errJson('Reserva não encontrada.', 404);
+        if (!bk) return errJson('Encomenda não encontrada.', 404);
         if (body.status === 'cancelar') {
           if (!['pending_payment', 'paid', 'confirmed'].includes(bk.status)) return errJson('Estado não permite cancelar.', 409);
           await tx(async (c) => {
@@ -207,11 +249,11 @@ export async function POST(req: Request) {
           });
         }
         if (body.status === 'concluir') {
-          if (bk.status !== 'confirmed') return errJson('Só reservas confirmadas podem ser concluídas.', 409);
+          if (bk.status !== 'confirmed') return errJson('Só encomendas confirmadas podem ser concluídas.', 409);
           await q(`UPDATE bookings SET status = 'completed', updated_at = now() WHERE id = $1`, [bk.id]);
         }
         if (body.status === 'confirmar') {
-          if (bk.status !== 'paid') return errJson('Só reservas pagas são confirmáveis.', 409);
+          if (bk.status !== 'paid') return errJson('Só encomendas pagas são confirmáveis.', 409);
           await q(`UPDATE bookings SET status = 'confirmed', updated_at = now() WHERE id = $1`, [bk.id]);
         }
         await logActivity(admin.id, 'admin', `reserva-${body.status}`, `booking=${bk.reference}`);
@@ -232,7 +274,7 @@ export async function POST(req: Request) {
            WHERE b.id = $1`,
           [p.booking_id],
         );
-        if (!bk) return errJson('Reserva do pagamento não encontrada.', 404);
+        if (!bk) return errJson('Encomenda do pagamento não encontrada.', 404);
         await tx(async (c) => {
           await c.query(`UPDATE payments SET status = 'paid', paid_at = now() WHERE id = $1 AND status = 'pending'`, [pid]);
           const r = await c.query(`UPDATE bookings SET status = 'paid', updated_at = now() WHERE id = $1 AND status = 'pending_payment' RETURNING id`, [p.booking_id]);
@@ -247,8 +289,8 @@ export async function POST(req: Request) {
         await notify({
           userId: bk.artist_user,
           kind: 'pagamento',
-          title: `Reserva paga — ${bk.title}`,
-          body: `A reserva ${bk.reference} ficou paga. Confirma no painel.`,
+          title: `Encomenda paga — ${bk.title}`,
+          body: `A encomenda ${bk.reference} ficou paga. Confirma no painel.`,
           link: '/painel/reservas',
         });
         if (bk.fan_user && bk.fan_email) {
@@ -257,7 +299,7 @@ export async function POST(req: Request) {
             toEmail: bk.fan_email,
             kind: 'pagamento',
             title: `Pagamento confirmado — ${bk.title}`,
-            body: `O teu pagamento da reserva ${bk.reference} foi confirmado.`,
+            body: `O teu pagamento da encomenda ${bk.reference} foi confirmado.`,
             link: '/conta/reservas',
           });
         }
@@ -299,6 +341,16 @@ export async function POST(req: Request) {
         const resolution = String(body.resolution ?? '').trim().slice(0, 500) || 'Resolvida';
         await q(`UPDATE reports SET status = 'resolved', resolution = $1, resolved_at = now() WHERE id = $2`, [resolution, rid]);
         await logActivity(admin.id, 'admin', 'denuncia-resolvida', `id=${rid}`);
+        return json({ ok: true });
+      }
+
+      case 'musica-del': {
+        const obraId = Number(body.obraId ?? 0);
+        const w = await one<{ storage_path: string | null }>(`SELECT storage_path FROM works WHERE id = $1 AND kind = 'music'`, [obraId]);
+        if (!w) return errJson('Música não encontrada.', 404);
+        await q(`DELETE FROM works WHERE id = $1`, [obraId]);
+        await deleteUpload(w.storage_path);
+        await logActivity(admin.id, 'admin', 'musica-removida', `id=${obraId}`);
         return json({ ok: true });
       }
 

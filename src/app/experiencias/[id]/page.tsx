@@ -62,7 +62,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
     <main className="wrap section" style={{ minHeight: '70vh' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(expJsonLd) }} />
       <nav className="muted small" style={{ marginBottom: 12 }} aria-label="Localização">
-        <Link href="/experiencias">Experiências</Link> {' / '}
+        <Link href="/experiencias">Serviços</Link> {' / '}
         <Link href={`/artistas/${exp.artist_slug}`}>{exp.artistic_name}</Link>
       </nav>
       <div className="two-col">
@@ -72,7 +72,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
             <span className="badge badge-gold">{KIND_LABELS[exp.kind]}</span>
             <span className="badge badge-mute">{exp.duration_min} min</span>
             <span className="badge badge-mute">{exp.booking_mode === 'slot' ? 'com data marcada' : 'sem data fixa'}</span>
-            {reserveCount > 0 ? <span className="badge badge-ok">{reserveCount} reservas concluídas do artista</span> : null}
+            {reserveCount > 0 ? <span className="badge badge-ok">{reserveCount} contratações concluídas do artista</span> : null}
           </div>
           {exp.description ? <p style={{ maxWidth: '62ch', color: 'var(--ink-2)', whiteSpace: 'pre-line' }}>{exp.description}</p> : null}
 
@@ -103,7 +103,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
             <ReportButton kind="artist" targetId={exp.artist_id} />
           </div>
 
-          {/* Reservar */}
+          {/* Contratar */}
           <div style={{ marginTop: 16 }} id="reservar">
             <BookingForm
               experienceId={id}
@@ -128,7 +128,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
               <span className="muted small">A pagar</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-              <span>Bilhete</span>
+              <span>Serviço</span>
               <strong className="num">{eur(exp.price_cents)}</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }} className="muted small">
@@ -143,7 +143,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
             <ul className="muted small" style={{ paddingLeft: 18, margin: '10px 0 0' }}>
               <li>Pagamento seguro à plataforma</li>
               <li>Reembolso automático se o artista recusar</li>
-              <li>Avaliação final da experiência</li>
+              <li>Avaliação final da contratação</li>
             </ul>
           </div>
         </aside>

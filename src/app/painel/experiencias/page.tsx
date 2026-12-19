@@ -8,7 +8,7 @@ import { eur, KIND_LABELS } from '@/lib/format';
 import { Badge } from '@/components/ui';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Experiências' };
+export const metadata = { title: 'Serviços' };
 
 type ERow = { id: number; kind: string; title: string; description: string; duration_min: number; price_cents: number; booking_mode: string; status: string; reservas: string };
 
@@ -27,7 +27,7 @@ export default async function ExperienciasPage() {
   );
 
   return (
-    <PanelShell nav={painelNav(badge)} title="Experiências">
+    <PanelShell nav={painelNav(badge)} title="Serviços">
       <ExperienciaForm />
       <div style={{ display: 'grid', gap: 12, marginTop: 16 }}>
         {exps.map((e) => (
@@ -36,7 +36,7 @@ export default async function ExperienciasPage() {
               <div style={{ flex: 1, minWidth: 220 }}>
                 <strong>{e.title}</strong>
                 <div className="muted small">
-                  {KIND_LABELS[e.kind]} · {e.duration_min} min · {e.booking_mode === 'slot' ? 'com data' : 'sem data fixa'} · {Number(e.reservas)} reserva(s)
+                  {KIND_LABELS[e.kind]} · {e.duration_min} min · {e.booking_mode === 'slot' ? 'com data' : 'sem data fixa'} · {Number(e.reservas)} encomenda(s)
                 </div>
                 {e.description ? <div className="small" style={{ marginTop: 4, color: 'var(--ink-2)' }}>{e.description.slice(0, 180)}</div> : null}
               </div>
@@ -59,12 +59,12 @@ export default async function ExperienciasPage() {
               {Number(e.reservas) === 0 ? (
                 <ActionButton endpoint="/api/painel" body={{ action: 'experiencia-del', id: e.id }} label="Apagar" className="btn btn-sm btn-bad" confirmText={`Apagar «${e.title}»?`} />
               ) : (
-                <span className="muted small" style={{ alignSelf: 'center' }}>Tem reservas: só pausar.</span>
+                <span className="muted small" style={{ alignSelf: 'center' }}>Tem encomendas: só pausar.</span>
               )}
             </div>
           </div>
         ))}
-        {exps.length === 0 ? <p className="muted">Cria a primeira experiência — o formulário está acima.</p> : null}
+        {exps.length === 0 ? <p className="muted">Cria o primeiro serviço — o formulário está acima.</p> : null}
       </div>
     </PanelShell>
   );

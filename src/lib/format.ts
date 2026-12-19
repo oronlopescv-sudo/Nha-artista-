@@ -60,15 +60,21 @@ export function slugify(s: string): string {
 }
 
 export function bookingRef(): string {
-  // 8 hex dígitos — suficiente para referências de reserva, sem depender de node:crypto
+  // 8 hex dígitos — suficiente para referências de encomenda, sem depender de node:crypto
   return 'NA-' + Math.floor(Math.pow(2, 32) + Math.random() * Math.pow(2, 32)).toString(16).toUpperCase().slice(1, 9);
 }
 
 export const KIND_LABELS: Record<string, string> = {
-  video_call: 'Chamada de vídeo',
+  video_call: 'Videochamada privada',
+  call: 'Chamada telefónica',
   custom_video: 'Vídeo personalizado',
-  meeting: 'Encontro',
-  other: 'Outra experiência',
+  video_message: 'Mensagem gravada em vídeo',
+  greeting: 'Mensagem de felicitação',
+  meeting: 'Encontro presencial',
+  dinner: 'Jantar exclusivo',
+  party: 'Participação em festa',
+  show: 'Atuação em evento privado',
+  other: 'Outro serviço',
 };
 
 export const BOOKING_STATUS_LABELS: Record<string, string> = {

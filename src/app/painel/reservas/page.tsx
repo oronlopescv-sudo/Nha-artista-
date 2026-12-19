@@ -7,7 +7,7 @@ import { Badge, EmptyState } from '@/components/ui';
 import { ActionButton } from '@/components/action-button';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Reservas' };
+export const metadata = { title: 'Encomendas' };
 
 type BRow = {
   id: number; reference: string; status: string; scheduled_at: string | null; price_cents: number; brief: string; fan_contact: string; created_at: string;
@@ -30,9 +30,9 @@ export default async function PainelReservas() {
   );
 
   return (
-    <PanelShell nav={painelNav(badge)} title="Reservas">
+    <PanelShell nav={painelNav(badge)} title="Encomendas">
       {rows.length === 0 ? (
-        <EmptyState title="Sem reservas" text="Criá experiências e abre franjas para os fãs reservarem." href="/painel/experiencias" cta="Criar experiência" icon="play" />
+        <EmptyState title="Sem encomendas" text="Cria serviços e abre franjas para os fãs contratarem." href="/painel/experiencias" cta="Criar serviço" icon="play" />
       ) : (
         <div style={{ display: 'grid', gap: 12 }}>
           {rows.map((b) => (
@@ -66,7 +66,7 @@ export default async function PainelReservas() {
                     body={{ action: 'recusar', reserveId: b.id }}
                     label="Recusar"
                     className="btn btn-sm btn-bad"
-                    confirmText="Recusar reserva? Se já estava paga, o reembolso fica registado."
+                    confirmText="Recusar encomenda? Se já estava paga, o reembolso fica registado."
                   />
                 ) : null}
                 <span className="muted small" style={{ alignSelf: 'center' }}>{BOOKING_STATUS_LABELS[b.status]}</span>

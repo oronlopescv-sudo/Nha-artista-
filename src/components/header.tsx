@@ -22,9 +22,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
 const NAV = [
   { href: '/', label: 'Início' },
   { href: '/artistas', label: 'Artistas' },
-  { href: '/experiencias', label: 'Experiências' },
-  { href: '/musicas', label: 'Músicas' },
-  { href: '/videos', label: 'Vídeos' },
+  { href: '/experiencias', label: 'Serviços' },
   { href: '/sobre', label: 'Sobre' },
   { href: '/ajuda', label: 'Ajuda' },
 ];

@@ -40,7 +40,7 @@ export default async function PainelHome() {
   return (
     <PanelShell nav={nav} title={`Painel de ${a.artistic_name}`} headExtra={<a className="btn btn-ghost btn-sm" href={`/artistas/${a.slug}`}>Ver a minha ficha →</a>}>
       <div className="stats" style={{ marginBottom: 16 }}>
-        <div className="stat card"><div className="v">{Number(stats?.reservas ?? 0)}</div><div className="l">Reservas no total</div></div>
+        <div className="stat card"><div className="v">{Number(stats?.reservas ?? 0)}</div><div className="l">Encomendas no total</div></div>
         <div className="stat card gold"><div className="v">{eur(Number(stats?.pendente ?? 0))}</div><div className="l">A receber (a pagar à conta)</div></div>
         <div className="stat card"><div className="v">{eur(Number(stats?.ganho ?? 0))}</div><div className="l">Recebido já</div></div>
         <div className="stat card"><div className="v">{stats?.slots ?? '0'}</div><div className="l">Franjas livres no calendário</div></div>
@@ -48,7 +48,7 @@ export default async function PainelHome() {
 
       <div className="grid two-col" style={{ alignItems: 'start' }}>
         <div>
-          <div className="box-t"><h3 style={{ fontSize: 18 }}>Últimas reservas</h3><Link href="/painel/reservas" className="small" style={{ fontWeight: 700 }}>Ver todas</Link></div>
+          <div className="box-t"><h3 style={{ fontSize: 18 }}>Últimas encomendas</h3><Link href="/painel/reservas" className="small" style={{ fontWeight: 700 }}>Ver todas</Link></div>
           {recentes.length > 0 ? (
             <div style={{ display: 'grid', gap: 10 }}>
               {recentes.map((b) => (
@@ -63,7 +63,7 @@ export default async function PainelHome() {
               ))}
             </div>
           ) : (
-            <EmptyState title="Ainda sem reservas" text="Criá experiências e franjas de disponibilidade para os fãs reservarem." href="/painel/experiencias" cta="Criar experiência" icon="play" />
+            <EmptyState title="Ainda sem encomendas" text="Cria serviços e franjas de disponibilidade para os fãs contratarem." href="/painel/experiencias" cta="Criar serviço" icon="play" />
           )}
         </div>
         <div>
@@ -78,9 +78,9 @@ export default async function PainelHome() {
           <div className="card box">
             <h3 style={{ fontSize: 16, marginBottom: 8 }}>A fazer já</h3>
             <ul className="small" style={{ paddingLeft: 18, margin: 0, color: 'var(--ink-2)' }}>
-              {badges.porConfirmar > 0 ? <li><strong>{badges.porConfirmar}</strong> reserva(s) paga(s) esperam a tua confirmação — <Link href="/painel/reservas">confirma já</Link>.</li> : null}
+              {badges.porConfirmar > 0 ? <li><strong>{badges.porConfirmar}</strong> encomenda(s) paga(s) esperam a tua confirmação — <Link href="/painel/reservas">confirma já</Link>.</li> : null}
               {Number(stats?.slots ?? 0) === 0 ? <li>Nenhuma franja aberta — <Link href="/painel/disponibilidade">abre disponibilidade</Link>.</li> : null}
-              <li>Comissão da plataforma retida em cada reserva (vê em <Link href="/painel/pagamentos">pagamentos</Link>).</li>
+              <li>Comissão da plataforma retida em cada encomenda (vê em <Link href="/painel/pagamentos">pagamentos</Link>).</li>
             </ul>
           </div>
         </div>

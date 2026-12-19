@@ -8,12 +8,13 @@ import Link from 'next/link';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Admin — Artistas' };
 
-type ARow = { id: number; user_id: number; artistic_name: string; country: string; slug: string; status: string; featured: boolean; email: string; created_at: string; reservas: string };
+type ARow = { id: number; user_id: number; artistic_name: string; country: string; slug: string; status: string; featured: boolean; music_enabled: boolean; email: string; created_at: string; reservas: string; musicas: string };
 
 export default async function AdminArtistas() {
   const rows = await q<ARow>(
-    `SELECT a.id, a.user_id, a.artistic_name, a.country, a.slug, a.status, a.featured, a.created_at::text,
-            u.email, (SELECT count(*)::text FROM bookings b WHERE b.artist_id = a.id) AS reservas
+    `SELECT a.id, a.user_id, a.artistic_name, a.country, a.slug, a.status, a.featured, a.music_enabled, a.created_at::text,
+            u.email, (SELECT count(*)::text FROM bookings b WHERE b.artist_id = a.id) AS reservas,
+            (SELECT count(*)::text FROM works w WHERE w.artist_id = a.id AND w.kind = 'music') AS musicas
      FROM artists a JOIN users u ON u.id = a.user_id ORDER BY a.created_at DESC`,
   );
   const countries = await q<{ country: string }>(`SELECT DISTINCT country FROM artists WHERE country <> '' ORDER BY country LIMIT 50`).then((r) => r.map((c) => c.country));
@@ -23,8 +24,9 @@ export default async function AdminArtistas() {
     { href: '/admin/artistas', label: 'Artistas' },
     { href: '/admin/utilizadores', label: 'Utilizadores' },
     { href: '/admin/categorias', label: 'Categorias' },
-    { href: '/admin/experiencias', label: 'Experiências' },
-    { href: '/admin/reservas', label: 'Reservas' },
+    { href: '/admin/experiencias', label: 'Serviços' },
+    { href: '/admin/musicas', label: 'Músicas' },
+    { href: '/admin/reservas', label: 'Encomendas' },
     { href: '/admin/pagamentos', label: 'Pagamentos' },
     { href: '/admin/avaliacoes', label: 'Avaliações' },
     { href: '/admin/denuncias', label: 'Denúncias' },
@@ -44,6 +46,12 @@ export default async function AdminArtistas() {
         <td><Link href={`/artistas/${r.slug}`} className="small">ficha</Link></td>
         <td className="num">{r.reservas}</td>
         <td>
+          <span className="num">{r.musicas}</span>{' '}
+          {r.status === 'approved' ? (
+            <span className={`badge ${r.music_enabled ? 'badge-ok' : 'badge-mute'}`}>{r.music_enabled ? 'A tocar' : 'Desligado'}</span>
+          ) : null}
+        </td>
+        <td>
           <span className={`badge ${r.status === 'approved' ? 'badge-ok' : r.status === 'pending' ? 'badge-warn' : 'badge-bad'}`}>
             {r.status === 'approved' ? 'Aprovado' : r.status === 'pending' ? 'Pendente' : 'Suspenso'}
           </span>
@@ -55,6 +63,7 @@ export default async function AdminArtistas() {
           {r.status === 'approved' ? (
             <>
               <ActionButton endpoint="/api/admin" body={{ action: 'artista-acao', artistId: r.id, status: r.featured ? 'nao-destacar' : 'destacar' }} label={r.featured ? 'Tirar destaque' : 'Destacar'} className="btn btn-sm btn-ghost" />
+              <ActionButton endpoint="/api/admin" body={{ action: 'artista-acao', artistId: r.id, status: r.music_enabled ? 'musica-desligar' : 'musica-ligar' }} label={r.music_enabled ? 'Desligar música' : 'Ligar música'} className="btn btn-sm btn-ghost" />
               <ActionButton endpoint="/api/admin" body={{ action: 'artista-acao', artistId: r.id, status: 'suspender' }} label="Suspender" className="btn btn-sm btn-ghost" confirmText={`Suspender ${r.artistic_name}?`} />
             </>
           ) : null}
@@ -77,7 +86,7 @@ export default async function AdminArtistas() {
           <div className="box-t"><h3 style={{ fontSize: 17 }}>A espera de aprovação ({pending.length})</h3></div>
           <div className="table-scroll" style={{ marginBottom: 20 }}>
             <table className="nha">
-              <thead><tr><th>Artista</th><th>Ficha</th><th>Reservas</th><th>Estado</th><th>Ações</th></tr></thead>
+              <thead><tr><th>Artista</th><th>Ficha</th><th>Encomendas</th><th>Música</th><th>Estado</th><th>Ações</th></tr></thead>
               <tbody>{pending.map((r) => <Row key={r.id} r={r} />)}</tbody>
             </table>
           </div>
@@ -87,10 +96,10 @@ export default async function AdminArtistas() {
       <div className="box-t"><h3 style={{ fontSize: 17 }}>Todos ({others.length})</h3></div>
       <div className="table-scroll">
         <table className="nha">
-          <thead><tr><th>Artista</th><th>Ficha</th><th>Reservas</th><th>Estado</th><th>Ações</th></tr></thead>
+          <thead><tr><th>Artista</th><th>Ficha</th><th>Encomendas</th><th>Música</th><th>Estado</th><th>Ações</th></tr></thead>
           <tbody>
             {others.length > 0 ? others.map((r) => <Row key={r.id} r={r} />) : (
-              <tr><td colSpan={5} className="muted">Nenhum artista registado ainda.</td></tr>
+              <tr><td colSpan={6} className="muted">Nenhum artista registado ainda.</td></tr>
             )}
           </tbody>
         </table>

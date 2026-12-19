@@ -49,9 +49,9 @@ export function BookingForm({
   if (!logged) {
     return (
       <div className="empty" style={{ textAlign: 'left' }}>
-        <strong>Entra para reservar</strong>
+        <strong>Entra para contratar</strong>
         <p className="muted small" style={{ margin: '4px 0 12px' }}>
-          As reservas são feitas com conta, para os artistas saberem quem pediu.
+          As encomendas são feitas com conta, para os artistas saberem quem pediu.
         </p>
         <div style={{ display: 'flex', gap: 8 }}>
           <Link className="btn btn-gold btn-sm" href={`/entrar?next=${encodeURIComponent(`/experiencias/${experienceId}`)}`}>Entrar</Link>
@@ -65,7 +65,7 @@ export function BookingForm({
     return (
       <div className="card" style={{ padding: 18 }}>
         <div className="ok-box" style={{ marginBottom: 12 }}>
-          Reserva <strong>{criada.ref}</strong> criada. Falta o pagamento para o artista a ver como paga.
+          Encomenda <strong>{criada.ref}</strong> criada. Falta o pagamento para o artista ver e aceitar.
         </div>
         {!hasStripe ? (
           <p className="muted small">
@@ -126,7 +126,7 @@ export function BookingForm({
           >
             Pago por transferência — pedir confirmação
           </button>
-          <Link className="btn btn-ghost" href="/conta/reservas">Ir para as minhas reservas</Link>
+          <Link className="btn btn-ghost" href="/conta/reservas">Ir para as minhas encomendas</Link>
         </div>
         {error ? <p className="err" style={{ marginTop: 10 }}>{error}</p> : null}
       </div>
@@ -168,7 +168,7 @@ export function BookingForm({
         if (canSubmit) void reservar();
       }}
     >
-      <h3 style={{ fontSize: 17 }}>Reservar «{experienceTitle}»</h3>
+      <h3 style={{ fontSize: 17 }}>Contratar «{experienceTitle}»</h3>
       {bookingMode === 'slot' ? (
         <div className="field">
           <label htmlFor="slot">Escolhe o horário <span className="muted small">(Cabo Verde — UTC-1)</span></label>
@@ -190,7 +190,7 @@ export function BookingForm({
             <div className="empty">
               <strong>Sem horários livres agora</strong>
               <p className="muted small" style={{ margin: '4px 0 0' }}>
-                {artistName} ainda não abriu franjas. Volta mais tarde ou escolhe outra experiência.
+                {artistName} ainda não abriu franjas. Volta mais tarde ou escolhe outro serviço.
               </p>
             </div>
           )}
@@ -242,12 +242,12 @@ export function BookingForm({
           <div className="exp-price" style={{ fontSize: 20 }}>{price}</div>
         </div>
         <button className="btn btn-gold" type="submit" disabled={busy || !canSubmit}>
-          {busy ? 'A reservar…' : 'Reservar'}
+          {busy ? 'A contratar…' : 'Contratar'}
         </button>
       </div>
       {error ? <p className="err" style={{ marginTop: 10 }}>{error}</p> : null}
       <p className="hint" style={{ marginTop: 8 }}>
-        A reserva fica pendente até ao pagamento. Com a experiência concluída, podes avaliar o artista.
+        A encomenda fica pendente até ao pagamento. Depois de concluída, podes avaliar o artista.
       </p>
     </form>
   );

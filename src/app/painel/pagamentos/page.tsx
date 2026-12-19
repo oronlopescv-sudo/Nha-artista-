@@ -44,16 +44,16 @@ export default async function PainelPagamentos() {
         <div className="stat card gold"><div className="v">{eur(Number(ganhos?.pendente ?? 0))}</div><div className="l">A receber</div></div>
         <div className="stat card"><div className="v">{eur(Number(ganhos?.ganho ?? 0))}</div><div className="l">Já recebido</div></div>
         <div className="stat card"><div className="v">{eur(Number(ganhos?.comissao ?? 0))}</div><div className="l">Comissões retidas</div></div>
-        <div className="stat card"><div className="v">{ganhos?.total_res ?? '0'}</div><div className="l">Reservas pagas</div></div>
+        <div className="stat card"><div className="v">{ganhos?.total_res ?? '0'}</div><div className="l">Encomendas pagas</div></div>
       </div>
 
-      <div className="box-t"><h3 style={{ fontSize: 18 }}>Transferências por reserva</h3></div>
+      <div className="box-t"><h3 style={{ fontSize: 18 }}>Transferências por encomenda</h3></div>
       {payouts.length > 0 ? (
         <div className="table-scroll">
           <table className="nha">
             <thead>
               <tr>
-                <th>Reserva</th>
+                <th>Encomenda</th>
                 <th>Valor</th>
                 <th>Estado</th>
                 <th>Referência</th>
@@ -76,7 +76,7 @@ export default async function PainelPagamentos() {
           </table>
         </div>
       ) : (
-        <EmptyState title="Sem transferências" text="Quando as reservas pagas, a equipa transference os teus ganhos — tudo fica listado aqui." />
+        <EmptyState title="Sem transferências" text="Quando as encomendas ficam pagas, a equipa transfere os teus ganhos — tudo fica listado aqui." />
       )}
 
       <div className="box-t" style={{ marginTop: 18 }}><h3 style={{ fontSize: 18 }}>Movimentos recentes</h3></div>

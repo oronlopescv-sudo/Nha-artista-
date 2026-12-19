@@ -248,10 +248,16 @@ export function ObraForm({ kind }: { kind: 'music' | 'video' }) {
 
 /* ------------------------------- experiências ------------------------------- */
 const EXP_KINDS = [
-  { v: 'video_call', l: 'Chamada de vídeo' },
+  { v: 'video_call', l: 'Videochamada privada' },
+  { v: 'call', l: 'Chamada telefónica' },
   { v: 'custom_video', l: 'Vídeo personalizado' },
-  { v: 'meeting', l: 'Encontro' },
-  { v: 'other', l: 'Outra' },
+  { v: 'video_message', l: 'Mensagem gravada em vídeo' },
+  { v: 'greeting', l: 'Mensagem de felicitação' },
+  { v: 'meeting', l: 'Encontro presencial' },
+  { v: 'dinner', l: 'Jantar exclusivo' },
+  { v: 'party', l: 'Participação em festa' },
+  { v: 'show', l: 'Atuação em evento privado' },
+  { v: 'other', l: 'Outro serviço' },
 ];
 
 export function ExperienciaForm({ exp }: { exp?: { id: number; kind: string; title: string; description: string; duration_min: number; price_cents: number; booking_mode: string; status: string } }) {
@@ -283,7 +289,7 @@ export function ExperienciaForm({ exp }: { exp?: { id: number; kind: string; tit
           });
           const d = (await r.json()) as { error?: string };
           if (r.ok) {
-            flash(exp ? 'Experiência atualizada.' : 'Experiência criada.');
+            flash(exp ? 'Serviço atualizado.' : 'Serviço criado.');
             router.refresh();
           } else setError(d.error ?? 'Falhou.');
         } finally {
@@ -291,7 +297,7 @@ export function ExperienciaForm({ exp }: { exp?: { id: number; kind: string; tit
         }
       }}
     >
-      <h3 style={{ fontSize: 16 }}>{exp ? 'Editar experiência' : 'Nova experiência'}</h3>
+      <h3 style={{ fontSize: 16 }}>{exp ? 'Editar serviço' : 'Novo serviço'}</h3>
       <div style={{ display: 'grid', gap: 0, gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))' }}>
         <div className="field">
           <label htmlFor={`k-${exp?.id ?? 'n'}`}>Tipo</label>
@@ -320,7 +326,7 @@ export function ExperienciaForm({ exp }: { exp?: { id: number; kind: string; tit
       </div>
       {exp ? <p className="hint">Modo de reserva: {f.mode === 'slot' ? 'com data (usa as franjas do calendário)' : 'sem data fixa'}</p> : null}
       {error ? <p className="err">{error}</p> : null}
-      <button className="btn btn-gold" disabled={busy}>{busy ? 'A guardar…' : exp ? 'Guardar alterações' : 'Criar experiência'}</button>
+      <button className="btn btn-gold" disabled={busy}>{busy ? 'A guardar…' : exp ? 'Guardar alterações' : 'Criar serviço'}</button>
     </form>
   );
 }

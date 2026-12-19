@@ -68,7 +68,7 @@ export function ExpCard({ e }: { e: ExpCardData }) {
         <h3 style={{ fontSize: 15.5 }}>{e.title}</h3>
         <div className="exp-price">{eur(e.price_cents)}</div>
         <span className="btn btn-gold btn-sm" style={{ marginTop: 8, alignSelf: 'flex-start' }}>
-          Reservar
+          Contratar
         </span>
       </div>
     </Link>

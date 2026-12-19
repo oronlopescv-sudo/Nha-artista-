@@ -11,8 +11,9 @@ const NAV = [
   { href: '/admin/artistas', label: 'Artistas' },
   { href: '/admin/utilizadores', label: 'Utilizadores' },
   { href: '/admin/categorias', label: 'Categorias' },
-  { href: '/admin/experiencias', label: 'Experiências' },
-  { href: '/admin/reservas', label: 'Reservas' },
+  { href: '/admin/experiencias', label: 'Serviços' },
+  { href: '/admin/musicas', label: 'Músicas' },
+  { href: '/admin/reservas', label: 'Encomendas' },
   { href: '/admin/pagamentos', label: 'Pagamentos' },
   { href: '/admin/avaliacoes', label: 'Avaliações' },
   { href: '/admin/denuncias', label: 'Denúncias' },
@@ -31,7 +32,7 @@ export default async function AdminUtilizadores() {
       <div className="table-scroll">
         <table className="nha">
           <thead>
-            <tr><th>Utilizador</th><th>Função</th><th>Estado</th><th>Reservas</th><th>Conta criada</th><th>Ações</th></tr>
+            <tr><th>Utilizador</th><th>Função</th><th>Estado</th><th>Encomendas</th><th>Conta criada</th><th>Ações</th></tr>
           </thead>
           <tbody>
             {rows.map((u) => (

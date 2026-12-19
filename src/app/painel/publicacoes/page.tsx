@@ -4,7 +4,6 @@ import PanelShell from '@/components/panel-shell';
 import { painelNav, artistBadges } from '@/lib/painel-nav';
 import { ObraForm } from '@/components/painel-tools';
 import { ActionButton } from '@/components/action-button';
-import { fileUrl } from '@/components/ui';
 import { fmtDate } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +14,7 @@ type WRow = { id: number; kind: string; title: string; plays: number; status: st
 export default async function PublicacoesPage() {
   const user = await getSessionUser();
   if (!user) return null;
-  const a = await one<{ id: number }>(`SELECT id FROM artists WHERE user_id = $1`, [user.id]);
+  const a = await one<{ id: number; music_enabled: boolean }>(`SELECT id, music_enabled FROM artists WHERE user_id = $1`, [user.id]);
   if (!a) return null;
   const badge = await artistBadges(a.id, user.id);
   const works = await q<WRow>(
@@ -46,6 +45,10 @@ export default async function PublicacoesPage() {
               ))
             )}
           </div>
+          <p className="muted small" style={{ marginTop: 8 }}>
+            As tuas músicas tocam no teu perfil quando a equipa {a.music_enabled ? 'liga o teu reprodutor:' : 'ligar o teu reprodutor.'}{' '}
+            {a.music_enabled ? <strong>está ligado — os visitantes ouvem-nas na tua ficha.</strong> : 'o reprodutor está desligado; quando ligarem, os visitantes ouvem-nas na tua ficha.'}
+          </p>
 
           <h2 style={{ fontSize: 19, margin: '18px 0 10px' }}>Vídeos ({vid.length})</h2>
           <div className="card" style={{ padding: 10, display: 'grid', gap: 2 }}>

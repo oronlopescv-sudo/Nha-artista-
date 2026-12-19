@@ -13,16 +13,14 @@ const PER_PAGE = 24;
 export default async function ArtistasPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; categoria?: string; pais?: string; sort?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; pais?: string; sort?: string; page?: string }>;
 }) {
   const sp = await searchParams;
   const search = (sp.q ?? '').trim();
-  const categoria = sp.categoria ?? '';
   const pais = sp.pais ?? '';
-  const sort = sp.sort === 'populares' ? 'populares' : sp.sort === 'novos' ? 'novos' : 'populares';
+  const sort = sp.sort === 'novos' ? 'novos' : sp.sort === 'populares' ? 'populares' : 'populares';
   const page = Math.max(1, Number(sp.page ?? 1) || 1);
 
-  const cats = await q<{ id: number; name: string; slug: string }>(`SELECT id, name, slug FROM categories ORDER BY name`);
   const paises = await q<{ country: string }>(
     `SELECT DISTINCT country FROM artists WHERE status = 'approved' AND country <> '' ORDER BY country`,
   );
@@ -32,10 +30,6 @@ export default async function ArtistasPage({
   if (search) {
     params.push(`%${search}%`);
     where.push(`(a.artistic_name ILIKE $${params.length} OR a.tagline ILIKE $${params.length} OR a.bio ILIKE $${params.length})`);
-  }
-  if (categoria) {
-    params.push(categoria);
-    where.push(`a.category_id IN (SELECT id FROM categories WHERE slug = $${params.length})`);
   }
   if (pais) {
     params.push(pais);
@@ -59,7 +53,7 @@ export default async function ArtistasPage({
 
   function linkFor(props: Record<string, string>) {
     const u = new URLSearchParams();
-    for (const [k, v] of Object.entries({ q: search, categoria, pais, sort, ...props })) {
+    for (const [k, v] of Object.entries({ q: search, pais, sort, ...props })) {
       if (v) u.set(k, v);
     }
     const s = u.toString();
@@ -70,29 +64,15 @@ export default async function ArtistasPage({
     <main className="wrap section" style={{ minHeight: '60vh' }}>
       <PageTitle
         title="Artistas"
-        sub="Cartões com fotografia, nome e país. Pesquisa por nome, filtra por categoria e país, ordena por popularidade."
+        sub="Cartões com fotografia e nome. Pesquisa pelo nome do artista, filtra por país e ordena por popularidade."
       />
       <div className="card" style={{ padding: 14, marginBottom: 18 }}>
         <form className="searchbar" style={{ boxShadow: 'none', marginBottom: 10 }} action="/artistas" method="GET" role="search">
           <IconSearch size={18} className="muted" />
           <input name="q" defaultValue={search} placeholder="Pesquisar artista..." />
-          {categoria ? <input type="hidden" name="categoria" value={categoria} /> : null}
           {pais ? <input type="hidden" name="pais" value={pais} /> : null}
           <button className="btn btn-gold btn-sm" type="submit">Pesquisar</button>
         </form>
-        <div className="chips">
-          <Link className="chip" href={linkFor({ categoria: '' })} aria-pressed={categoria ? 'false' : 'true'}>Todas as categorias</Link>
-          {cats.map((c) => (
-            <Link
-              key={c.id}
-              className="chip"
-              href={linkFor({ categoria: c.slug })}
-              aria-pressed={categoria === c.slug ? 'true' : 'false'}
-            >
-              {c.name}
-            </Link>
-          ))}
-        </div>
         {paises.length > 0 ? (
           <div className="chips" style={{ marginTop: 8 }}>
             <Link className="chip chip-navy" href={linkFor({ pais: '' })} aria-pressed={pais ? 'false' : 'true'}>🌍 Todos os países</Link>

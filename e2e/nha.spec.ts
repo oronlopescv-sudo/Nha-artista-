@@ -1,5 +1,5 @@
 import { test, expect, type BrowserContext } from '@playwright/test';
-import { RND, uploadMusicByUi, createExperienceByUi, openSlotByUi } from './helpers';
+import { RND, uploadMusicByUi, musicaAutorizadaByUi, ligaMusicaByUi, createServiceByUi, openSlotByUi } from './helpers';
 
 const ADMIN = { email: 'admin@nhaartisa.cv', password: 'placeholder' };
 
@@ -10,7 +10,7 @@ async function adminCookie(context: BrowserContext): Promise<string> {
 
 test.describe.configure({ mode: 'serial' });
 
-test('ciclo completo: fã → artista → aprovação → música → experiência → franja → reserva → pagamento manual → confirmação → conclusão → avaliação → payout → definições', async ({ page, context }) => {
+test('ciclo completo: fã → artista → aprovação → música da equipa → serviço → franja → contratação → pagamento manual → confirmação → conclusão → avaliação → payout → definições', async ({ page, context }) => {
   // aceita os diálogos de confirmação das ações
   page.on('dialog', (d) => d.accept());
   // orçamento próprio: este único teste atravessa ~30 navegações por rotas
@@ -23,6 +23,7 @@ test('ciclo completo: fã → artista → aprovação → música → experiênc
   const artistEmail = `art-${r2}@e2e.nha`;
   const artistName = `Kira ${r2}`;
   const musicTitle = `Sonho Real ${r1}`;
+  const teamMusicTitle = `Autorizada ${r1}`;
   const expTitle = `Chamada de vídeo ${r1}`;
 
   /* ---------- 1. registo de fã pela interface ---------- */
@@ -33,7 +34,7 @@ test('ciclo completo: fã → artista → aprovação → música → experiênc
     await page.fill('#rpassword', 'passe-fan-12345');
     await page.click('button:has-text("Criar conta de fã")');
     await page.waitForURL('**/conta', { timeout: 20_000 });
-    await expect(page.getByText('Reservas no total')).toBeVisible();
+    await expect(page.getByText('Encomendas no total')).toBeVisible();
     await page.context().clearCookies();
   });
 
@@ -68,14 +69,44 @@ test('ciclo completo: fã → artista → aprovação → música → experiênc
     await page.context().clearCookies();
   });
 
-  /* ---------- 3. artista publica música e vê no site ---------- */
-  await test.step('artista entra, publica música', async () => {
+  /* ---------- 3. artista publica a sua música; equipa autoriza e liga ---------- */
+  await test.step('artista publica a sua música no painel', async () => {
     await page.goto('/entrar');
     await page.fill('#email', artistEmail);
     await page.fill('#password', 'passe-artista-1234');
     await page.click('button:has-text("Entrar")');
     await page.waitForURL('**/painel', { timeout: 20_000 });
     await uploadMusicByUi(page, musicTitle);
+    await page.context().clearCookies();
+  });
+
+  await test.step('equipa publica música autorizada e liga o reprodutor', async () => {
+    await page.goto('/entrar');
+    await page.fill('#email', ADMIN.email);
+    await page.fill('#password', ADMIN.password);
+    await page.click('button:has-text("Entrar")');
+    await page.waitForURL('**/admin', { timeout: 20_000 });
+    await musicaAutorizadaByUi(page, artistName, teamMusicTitle);
+    await ligaMusicaByUi(page, artistName);
+    // ficha pública: as músicas aparecem porque o reprodutor está ligado
+    await page.goto('/artistas');
+    await page.locator('.artist-card', { hasText: artistName }).first().click();
+    await expect(page.getByRole('heading', { name: 'Músicas' })).toBeVisible({ timeout: 15_000 });
+    // a música que o próprio artista publicou anda na lista do perfil
+    await expect(page.locator('.track', { hasText: musicTitle }).first()).toBeVisible({ timeout: 15_000 });
+    // leitor de ponta a ponta (áudio real dentro do perfil)
+    await page.locator('.track', { hasText: musicTitle }).first().click();
+    const barra = page.locator('.playerbar');
+    await expect(barra).toBeVisible({ timeout: 10_000 });
+    const inicial = (await barra.locator('.player-time').textContent()) ?? '';
+    await page.waitForFunction(
+      (antes: string) => {
+        const t = document.querySelector('.playerbar .player-time')?.textContent ?? '';
+        return /\d:\d\d \/ \d:\d\d/.test(t) && t !== antes;
+      },
+      inicial,
+      { timeout: 15_000 },
+    );
     await page.context().clearCookies();
   });
 
@@ -86,7 +117,7 @@ test('ciclo completo: fã → artista → aprovação → música → experiênc
     await page.fill('#password', 'passe-artista-1234');
     await page.click('button:has-text("Entrar")');
     await page.waitForURL('**/painel', { timeout: 20_000 });
-    await createExperienceByUi(page, { title: expTitle, kind: 'Chamada de vídeo', price: '25.50' });
+    await createServiceByUi(page, { title: expTitle, kind: 'Videochamada privada', price: '25.50' });
     // franja para amanhã cedo
     const d = new Date(Date.now() + 26 * 3600 * 1000);
     const yy = d.getUTCFullYear();
@@ -109,7 +140,7 @@ test('ciclo completo: fã → artista → aprovação → música → experiênc
     await page.goto('/artistas');
     const cardArtista = page.locator('.artist-card', { hasText: artistName }).first();
     await cardArtista.click();
-    await expect(page.getByRole('heading', { name: /experiências para reservar/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Serviços para contratar/i })).toBeVisible();
     await page.locator('.card.exp-card', { hasText: expTitle }).first().click();
     // espera de facto pela navegação: o clique do cartão demora (hidratação) e,
     // sem isto, o expect seguinte pode cair no perfil, onde há francas-âncora
@@ -120,7 +151,7 @@ test('ciclo completo: fã → artista → aprovação → música → experiênc
     await page.locator('.slot', { hasText: '15:30' }).first().click();
     await page.fill('#brief', 'Gostava de falar sobre a minha morna preferida.');
     // nome do fã já vem preenchido; submete
-    await page.click('form button:has-text("Reservar")');
+    await page.click('form button:has-text("Contratar")');
     await expect(page.getByText(/criada/i).first()).toBeVisible({ timeout: 15_000 });
 
     // pagamento manual (transferência) — sem Stripe na instalação de teste
@@ -140,7 +171,7 @@ test('ciclo completo: fã → artista → aprovação → música → experiênc
     await page.goto('/admin/pagamentos');
     const btn = page.getByRole('button', { name: 'Confirmar recebimento' }).first();
     await btn.click();
-    await expect(page.getByText('Reserva ficou paga — artista avisado.').first()).toBeVisible({ timeout: 12_000 });
+    await expect(page.getByText('Encomenda ficou paga — artista avisado.').first()).toBeVisible({ timeout: 12_000 });
     await page.context().clearCookies();
   });
 

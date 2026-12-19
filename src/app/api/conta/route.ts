@@ -55,15 +55,15 @@ export async function POST(req: Request) {
        WHERE e.id = $1`,
       [expId],
     );
-    if (!exp) return errJson('A experiência não existe.', 404);
+    if (!exp) return errJson('O serviço não existe.', 404);
     if (exp.status !== 'active' || exp.artist_status !== 'approved') {
-      return errJson('Esta experiência não está disponível para reserva.', 409);
+      return errJson('Este serviço não está disponível para contratação.', 409);
     }
-    if (exp.user_id === user.id) return errJson('Não podes reservar as tuas próprias experiências.', 409);
+    if (exp.user_id === user.id) return errJson('Não podes contratar os teus próprios serviços.', 409);
 
     if (exp.booking_mode === 'slot') {
       const slotId = Number(body.slotId ?? 0);
-      if (!slotId) return errJson('Escolhe uma data e hora para a reserva.');
+      if (!slotId) return errJson('Escolhe uma data e hora para a encomenda.');
       const slot = await one<{ id: number; artista_id: number }>(
         `SELECT id, artist_id AS artista_id FROM availability WHERE id = $1 AND booked_by IS NULL AND starts_at > now()`,
         [slotId],
@@ -113,7 +113,7 @@ export async function POST(req: Request) {
         );
       }
       await c.query(
-        `INSERT INTO activity_log (actor_id, actor_role, action, detail) VALUES ($1, $2, 'reservar', $3)`,
+        `INSERT INTO activity_log (actor_id, actor_role, action, detail) VALUES ($1, $2, 'encomendar', $3)`,
         [user.id, user.role, `booking=${ref} exp=${exp.id}`],
       );
       return { bookingId: b.rows[0].id as number, ref };
@@ -122,8 +122,8 @@ export async function POST(req: Request) {
     // aviso ao artista: reserva criada (aguarda pagamento)
     await notify({
       userId: exp.user_id,
-      kind: 'reservar',
-      title: `Nova reserva aguarda pagamento — ${exp.title}`,
+      kind: 'encomendar',
+      title: `Nova encomenda aguarda pagamento — ${exp.title}`,
       body: `${user.name} pediu «${exp.title}». Fica visível quando o pagamento chegar.`,
       link: '/painel/reservas',
     });
@@ -140,8 +140,8 @@ export async function POST(req: Request) {
        WHERE b.id = $1`,
       [bookingId],
     );
-    if (!bk || bk.fan_id !== user.id) return errJson('Reserva não encontrada.', 404);
-    if (bk.status !== 'pending_payment') return errJson('Esta reserva não precisa de pagamento.', 409);
+    if (!bk || bk.fan_id !== user.id) return errJson('Encomenda não encontrada.', 404);
+    if (bk.status !== 'pending_payment') return errJson('Esta encomenda não precisa de pagamento.', 409);
 
     if (body.payMethod === 'manual') {
       const existing = await one(`SELECT id FROM payments WHERE booking_id = $1 AND method = 'manual' AND status IN ('pending','paid')`, [bk.id]);
@@ -149,7 +149,7 @@ export async function POST(req: Request) {
         await q(`INSERT INTO payments (booking_id, method, amount_cents, status) VALUES ($1, 'manual', $2, 'pending')`, [bk.id, bk.price_cents]);
       }
       await logActivity(user.id, user.role, 'pagamento-manual-pedido', `booking=${bk.reference}`);
-      return json({ ok: true, manual: true, message: 'Pedido registado. A equipa confirma o recebimento e a reserva fica paga.' });
+      return json({ ok: true, manual: true, message: 'Pedido registado. A equipa confirma o recebimento e a encomenda fica paga.' });
     }
 
     const key = process.env.STRIPE_SECRET_KEY;
@@ -192,9 +192,9 @@ export async function POST(req: Request) {
         WHERE b.id = $1`,
       [bookingId],
     );
-    if (!bk || bk.fan_id !== user.id) return errJson('Reserva não encontrada.', 404);
+    if (!bk || bk.fan_id !== user.id) return errJson('Encomenda não encontrada.', 404);
     if (!['pending_payment', 'paid', 'confirmed'].includes(bk.status)) {
-      return errJson('Esta reserva já não pode ser cancelada.', 409);
+      return errJson('Esta encomenda já não pode ser cancelada.', 409);
     }
     await tx(async (c) => {
       if (bk.status !== 'pending_payment') {
@@ -211,11 +211,11 @@ export async function POST(req: Request) {
     await notify({
       userId: bk.artist_user,
       kind: 'cancelar',
-      title: `Reserva ${bk.status === 'pending_payment' ? 'cancelada' : 'cancelada com reembolso'} — ${bk.title}`,
-      body: `${user.name} cancelou a reserva ${bk.reference}.`,
+      title: `Encomenda ${bk.status === 'pending_payment' ? 'cancelada' : 'cancelada com reembolso'} — ${bk.title}`,
+      body: `${user.name} cancelou a encomenda ${bk.reference}.`,
       link: '/painel/reservas',
     });
-    await logActivity(user.id, user.role, 'cancelar-reserva', `booking=${bk.reference}`);
+    await logActivity(user.id, user.role, 'cancelar-encomenda', `booking=${bk.reference}`);
     return json({ ok: true });
   }
 
@@ -230,10 +230,10 @@ export async function POST(req: Request) {
        WHERE b.id = $1`,
       [bookingId],
     );
-    if (!bk || bk.fan_id !== user.id) return errJson('Reserva não encontrada.', 404);
-    if (bk.status !== 'completed') return errJson('Só podes avaliar experiências concluídas.', 409);
+    if (!bk || bk.fan_id !== user.id) return errJson('Encomenda não encontrada.', 404);
+    if (bk.status !== 'completed') return errJson('Só podes avaliar contratações concluídas.', 409);
     const dup = await one(`SELECT id FROM reviews WHERE booking_id = $1`, [bookingId]);
-    if (dup) return errJson('Já avaliaste esta experiência.', 409);
+    if (dup) return errJson('Já avaliaste esta contratação.', 409);
     await q(
       `INSERT INTO reviews (booking_id, artist_id, fan_id, rating, comment) VALUES ($1, $2, $3, $4, $5)`,
       [bookingId, bk.artist_id, user.id, rating, comment],
