@@ -1,0 +1,35 @@
+{
+  "name": "nha-artista",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "node scripts/bootstrap.mjs && node .next/standalone/server.js",
+    "migrate": "node scripts/migrate.mjs",
+    "seed": "node scripts/seed.mjs",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "next": "15.5.29",
+    "pg": "8.13.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "resend": "4.0.1",
+    "stripe": "17.5.0",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.51.1",
+    "@types/bcryptjs": "2.4.6",
+    "@types/node": "22.10.2",
+    "@types/pg": "8.11.10",
+    "@types/react": "19.0.2",
+    "@types/react-dom": "19.0.2",
+    "typescript": "5.7.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

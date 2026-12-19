@@ -1,0 +1,9 @@
+node_modules
+.next
+.env
+.env-runtime
+.data
+e2e-results
+test-results
+*.tsbuildinfo
+next-env.d.ts
