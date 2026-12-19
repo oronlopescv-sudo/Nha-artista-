@@ -25,4 +25,5 @@ COPY scripts ./scripts
 RUN mkdir -p /app/.data/uploads
 EXPOSE 3000
 # o standalone do Next é copiado para a raiz de /app: o servidor fica em /app/server.js
-CMD ["sh", "-c", "exec node scripts/bootstrap.mjs && exec node server.js"]
+# (bootstrap SEM exec: o exec substitui a shell e o server.js nunca chegava a arrancar)
+CMD ["sh", "-c", "node scripts/bootstrap.mjs && exec node server.js"]
