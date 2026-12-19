@@ -24,4 +24,5 @@ COPY migrations ./migrations
 COPY scripts ./scripts
 RUN mkdir -p /app/.data/uploads
 EXPOSE 3000
-CMD ["sh", "-c", "exec node scripts/bootstrap.mjs && exec node .next/standalone/server.js"]
+# o standalone do Next é copiado para a raiz de /app: o servidor fica em /app/server.js
+CMD ["sh", "-c", "exec node scripts/bootstrap.mjs && exec node server.js"]
