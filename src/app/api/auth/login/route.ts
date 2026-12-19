@@ -4,12 +4,29 @@ import { logActivity } from '@/lib/notif';
 import { apiUser, readJson, json, errJson } from '@/lib/api';
 import { slugify } from '@/lib/format';
 import crypto from 'node:crypto';
+import { ipOf, rateLimit } from '@/lib/rate-limit';
+import { NextResponse } from 'next/server';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/** 429 com cabeçalho padrão — usado quando o IP abusa do endpoint. */
+function tooMany(retryAfterS = 60) {
+  return NextResponse.json(
+    { error: 'Demasiadas tentativas. Aguarda um pouco e tenta de novo.' },
+    { status: 429, headers: { 'Retry-After': String(retryAfterS) } },
+  );
+}
+
 export async function POST(req: Request) {
+  const ip = ipOf(req);
   const body = await readJson<Record<string, unknown>>(req);
-  const action = body.action ?? 'login';
+  const action = String(body.action ?? 'login');
+
+  // entradas públicas protegidas: login 10/min, registos e repor 5/10min, pedidos de reset 3/10min
+  if (action === 'login' && !rateLimit(`login:${ip}`, 10, 60_000)) return tooMany();
+  if (action.startsWith('register') && !rateLimit(`reg:${ip}`, 5, 600_000)) return tooMany();
+  if (action === 'forgot' && !rateLimit(`forgot:${ip}`, 3, 600_000)) return tooMany();
+  if (action === 'reset' && !rateLimit(`reset:${ip}`, 5, 600_000)) return tooMany();
 
   if (action === 'login') {
     const email = String(body.email ?? '').trim().toLowerCase();

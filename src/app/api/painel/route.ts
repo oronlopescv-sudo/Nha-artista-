@@ -3,6 +3,7 @@ import { apiRole, readJson, json, errJson } from '@/lib/api';
 import { saveUpload, deleteUpload } from '@/lib/files';
 import { parsePrice, youtubeId } from '@/lib/format';
 import { notify, logActivity } from '@/lib/notif';
+import { rateLimit } from '@/lib/rate-limit';
 
 type Ctx = { artistId: number };
 async function artistOf(userId: number): Promise<Ctx | null> {
