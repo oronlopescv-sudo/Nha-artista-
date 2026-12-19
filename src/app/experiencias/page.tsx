@@ -123,7 +123,7 @@ export default async function ExperienciasPage({
                     {e.duration_min} min · {e.booking_mode === 'slot' ? 'com data' : 'sem data fixa'}
                   </span>
                 </div>
-                <span className="btn btn-gold btn-sm" style={{ marginTop: 8, alignSelf: 'flex-start' }}>Contratar</span>
+                <span className="btn btn-blue btn-sm" style={{ marginTop: 8, alignSelf: 'flex-start' }}>Contratar</span>
               </div>
             </Link>
           ))}

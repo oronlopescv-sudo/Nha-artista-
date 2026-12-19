@@ -133,14 +133,13 @@ export function RegisterFanForm() {
   );
 }
 
-export function RegisterArtistForm({ categories }: { categories: { id: number; name: string }[] }) {
+export function RegisterArtistForm() {
   const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [artisticName, setArtisticName] = useState('');
   const [country, setCountry] = useState('Cabo Verde');
-  const [categoryId, setCategoryId] = useState('');
   const [tagline, setTagline] = useState('');
   const [bio, setBio] = useState('');
   const [busy, setBusy] = useState(false);
@@ -158,7 +157,7 @@ export function RegisterArtistForm({ categories }: { categories: { id: number; n
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               action: 'register-artist',
-              name, email, password, artisticName, country, categoryId: categoryId ? Number(categoryId) : null, tagline, bio,
+              name, email, password, artisticName, country, tagline, bio,
             }),
           });
           const d = (await r.json()) as { error?: string };
@@ -197,15 +196,6 @@ export function RegisterArtistForm({ categories }: { categories: { id: number; n
         <div className="field">
           <label htmlFor="a-country">País</label>
           <input id="a-country" value={country} onChange={(e) => setCountry(e.target.value)} required />
-        </div>
-        <div className="field">
-          <label htmlFor="a-cat">Categoria</label>
-          <select id="a-cat" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-            <option value="">— escolhe —</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
         </div>
       </div>
       <div className="field">

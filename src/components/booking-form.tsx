@@ -197,7 +197,11 @@ export function BookingForm({
         </div>
       ) : (
         <p className="hint" style={{ margin: '6px 0' }}>
-          Sem data fixa — o artista combinará a entrega contigo.
+          {['video_call', 'call'].includes(kind)
+            ? 'Sem data fixa: depois do pagamento, a equipa combina contigo a hora da chamada — que acontece fora do site (ex.: WhatsApp ou Zoom).'
+            : ['custom_video', 'video_message', 'greeting'].includes(kind)
+              ? 'Sem data fixa: o artista envia a tua gravação no prazo combinado.'
+              : 'Sem data fixa — o artista combinará os detalhes contigo.'}
         </p>
       )}
 
@@ -241,7 +245,7 @@ export function BookingForm({
           <span className="muted small">Preço</span>
           <div className="exp-price" style={{ fontSize: 20 }}>{price}</div>
         </div>
-        <button className="btn btn-gold" type="submit" disabled={busy || !canSubmit}>
+        <button className="btn btn-blue" type="submit" disabled={busy || !canSubmit}>
           {busy ? 'A contratar…' : 'Contratar'}
         </button>
       </div>

@@ -1,7 +1,7 @@
 import { one, q, tx } from '@/lib/db';
 import { apiRole, readJson, json, errJson } from '@/lib/api';
 import { saveUpload, deleteUpload } from '@/lib/files';
-import { parsePrice, youtubeId } from '@/lib/format';
+import { parsePrice, youtubeId, SEM_DATA_KINDS } from '@/lib/format';
 import { notify, logActivity } from '@/lib/notif';
 import { rateLimit, tooMany } from '@/lib/rate-limit';
 
@@ -44,14 +44,6 @@ export async function POST(req: Request) {
       push('tagline', String(fd.get('tagline') ?? '').trim().slice(0, 140));
       push('bio', String(fd.get('bio') ?? '').trim().slice(0, 4000));
       push('country', String(fd.get('country') ?? '').trim());
-      const category = Number(fd.get('category_id') ?? 0);
-      if (category > 0) {
-        const cat = await one(`SELECT id FROM categories WHERE id = $1`, [category]);
-        if (cat) push('category_id', category);
-        else push('category_id', null);
-      } else {
-        push('category_id', null);
-      }
       const socialsRaw = String(fd.get('social_links') ?? '{}');
       const socials: Record<string, string> = {};
       try {
@@ -178,7 +170,7 @@ export async function POST(req: Request) {
     const kind = String(body.kind ?? '');
     const price = parsePrice(body.price);
     const duration = Math.max(5, Math.min(600, Number(body.duration_min ?? 15)));
-    const mode = body.booking_mode === 'anytime' || kind === 'custom_video' ? 'anytime' : 'slot';
+    const mode = body.booking_mode === 'anytime' || SEM_DATA_KINDS.includes(kind) ? 'anytime' : 'slot';
     if (title.length < 3 || !KINDS.includes(kind) || price === null) {
       return errJson('Verifica título, tipo e preço do serviço.');
     }

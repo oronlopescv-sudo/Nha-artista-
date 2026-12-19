@@ -32,10 +32,10 @@ export default async function ArtistProfile({ params }: { params: Promise<{ slug
   const { slug } = await params;
 
   const artist = await one<{
-    id: number; artistic_name: string; country: string; tagline: string; bio: string; photo_path: string | null; cover_path: string | null; social_links: Record<string, string>; featured: boolean; music_enabled: boolean; category_name: string | null; category_slug: string | null;
+    id: number; artistic_name: string; country: string; tagline: string; bio: string; photo_path: string | null; cover_path: string | null; social_links: Record<string, string>; featured: boolean; music_enabled: boolean;
   }>(
-    `SELECT a.id, a.artistic_name, a.country, a.tagline, a.bio, a.photo_path, a.cover_path, a.social_links, a.featured, a.music_enabled, c.name AS category_name, c.slug AS category_slug
-     FROM artists a LEFT JOIN categories c ON c.id = a.category_id
+    `SELECT a.id, a.artistic_name, a.country, a.tagline, a.bio, a.photo_path, a.cover_path, a.social_links, a.featured, a.music_enabled
+     FROM artists a
      WHERE a.slug = $1 AND a.status = 'approved'`,
     [slug],
   );
@@ -123,7 +123,6 @@ export default async function ArtistProfile({ params }: { params: Promise<{ slug
               <h1 style={{ fontSize: 'clamp(24px,4vw,34px)' }}>{artist.artistic_name}</h1>
               <div className="muted small" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 4 }}>
                 {artist.country ? <span>🌍 {artist.country}</span> : null}
-                {artist.category_name ? <span>♪ {artist.category_name}</span> : null}
                 {nReviews > 0 ? (
                   <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
                     <Stars rating={avgRating} size={14} />

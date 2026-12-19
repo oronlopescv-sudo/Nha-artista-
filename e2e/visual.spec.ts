@@ -27,9 +27,9 @@ test('elementos do mockup presentes e navegáveis', async ({ page }) => {
   await expect(page.locator('.header-actions a', { hasText: 'Registar' })).toBeVisible();
 
   // Hero: frase + botões
-  await expect(page.locator('h1', { hasText: /experiências/i })).toBeVisible();
-  await expect(page.locator('.hero-actions a', { hasText: 'Explorar artistas' })).toBeVisible();
-  await expect(page.locator('.hero-actions a', { hasText: 'Ver serviços' })).toBeVisible();
+  await expect(page.locator('h1', { hasText: /mais perto de ti/i })).toBeVisible();
+  await expect(page.locator('.hero-actions a', { hasText: 'Encontrar artistas' })).toBeVisible();
+  await expect(page.locator('.hero-actions a', { hasText: 'Contratar para eventos' })).toBeVisible();
 
   // Assinatura manuscrita do mockup
   await expect(page.locator('.hero-deco-a', { hasText: 'Nhá Artista' })).toBeVisible();
@@ -44,6 +44,11 @@ test('elementos do mockup presentes e navegáveis', async ({ page }) => {
   await expect(page.locator('.section-title', { hasText: 'Artistas em destaque' })).toBeVisible();
   await expect(page.locator('.section-title', { hasText: 'Serviços para contratar' })).toBeVisible();
   await expect(page.locator('a.link-mais, .section-head a').first()).toBeVisible(); // «Ver todos →»
+
+  // Ocasiões (definição do dono)
+  for (const o of ['Encontrar artistas', 'aniversário especial', 'experiências VIP', 'Contratar artistas para eventos', 'Descobrir serviços personalizados']) {
+    await expect(page.locator('.card', { hasText: o }).first()).toBeVisible();
+  }
 
   // CTA membro do mockup
   await expect(page.locator('.cta-member', { hasText: 'Torna-te membro' })).toBeVisible();

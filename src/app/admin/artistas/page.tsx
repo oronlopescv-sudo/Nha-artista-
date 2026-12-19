@@ -23,7 +23,6 @@ export default async function AdminArtistas() {
     { href: '/admin', label: 'Visão geral' },
     { href: '/admin/artistas', label: 'Artistas' },
     { href: '/admin/utilizadores', label: 'Utilizadores' },
-    { href: '/admin/categorias', label: 'Categorias' },
     { href: '/admin/experiencias', label: 'Serviços' },
     { href: '/admin/musicas', label: 'Músicas' },
     { href: '/admin/reservas', label: 'Encomendas' },

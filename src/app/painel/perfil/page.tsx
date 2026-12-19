@@ -13,15 +13,14 @@ export default async function PerfilPage() {
   const user = await getSessionUser();
   if (!user) return null;
   const a = await one<{
-    id: number; artistic_name: string; tagline: string; bio: string; country: string; category_id: number | null;
+    id: number; artistic_name: string; tagline: string; bio: string; country: string;
     social_links: Record<string, string>; photo_path: string | null; cover_path: string | null;
   }>(
-    `SELECT id, artistic_name, tagline, bio, country, category_id, social_links, photo_path, cover_path
+    `SELECT id, artistic_name, tagline, bio, country, social_links, photo_path, cover_path
      FROM artists WHERE user_id = $1`,
     [user.id],
   );
   if (!a) return null;
-  const cats = await q<{ id: number; name: string }>(`SELECT id, name FROM categories ORDER BY name`);
   const badge = await artistBadges(a.id, user.id);
   const gal = await q<{ id: number; image_path: string; caption: string }>(`SELECT id, image_path, caption FROM gallery WHERE artist_id = $1 ORDER BY created_at DESC`, [a.id]);
 
@@ -30,9 +29,8 @@ export default async function PerfilPage() {
       <PerfilForm
         artist={{
           artistic_name: a.artistic_name, tagline: a.tagline, bio: a.bio, country: a.country,
-          category_id: a.category_id, social_links: a.social_links ?? {}, photo_path: a.photo_path, cover_path: a.cover_path,
+          social_links: a.social_links ?? {}, photo_path: a.photo_path, cover_path: a.cover_path,
         }}
-        categories={cats}
       />
 
       <div className="box-t" style={{ marginTop: 18 }}>

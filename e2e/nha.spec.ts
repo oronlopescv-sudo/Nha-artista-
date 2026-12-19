@@ -24,7 +24,7 @@ test('ciclo completo: fã → artista → aprovação → música da equipa → 
   const artistName = `Kira ${r2}`;
   const musicTitle = `Sonho Real ${r1}`;
   const teamMusicTitle = `Autorizada ${r1}`;
-  const expTitle = `Chamada de vídeo ${r1}`;
+  const expTitle = `Encontro presencial ${r1}`;
 
   /* ---------- 1. registo de fã pela interface ---------- */
   await test.step('registar fã', async () => {
@@ -47,7 +47,6 @@ test('ciclo completo: fã → artista → aprovação → música da equipa → 
     await page.fill('#a-art', artistName);
     await page.fill('#a-tag', 'Morna nova com voz antiga');
     await page.fill('#a-bio', `A ${artistName} assina morna e funaná. Este perfil é de teste e2e.`);
-    await page.selectOption('#a-cat', { index: 1 });
     await page.click('button:has-text("Registar como artista")');
     await page.waitForURL('**/painel', { timeout: 20_000 });
     await expect(page.getByText('Perfil em análise')).toBeVisible();
@@ -117,7 +116,7 @@ test('ciclo completo: fã → artista → aprovação → música da equipa → 
     await page.fill('#password', 'passe-artista-1234');
     await page.click('button:has-text("Entrar")');
     await page.waitForURL('**/painel', { timeout: 20_000 });
-    await createServiceByUi(page, { title: expTitle, kind: 'Videochamada privada', price: '25.50' });
+    await createServiceByUi(page, { title: expTitle, kind: 'Encontro presencial', price: '25.50' });
     // franja para amanhã cedo
     const d = new Date(Date.now() + 26 * 3600 * 1000);
     const yy = d.getUTCFullYear();

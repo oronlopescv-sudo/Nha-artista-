@@ -10,12 +10,12 @@ export const dynamic = 'force-dynamic';
 async function loadPageData() {
   const [featured, populares, exps, quotes, tagline] = await Promise.all([
     q<ArtistCardData & { popularity: number }>(
-      `SELECT a.id, a.slug, a.artistic_name, a.country, a.photo_path, a.featured, a.popularity
+      `SELECT a.id, a.slug, a.artistic_name, a.country, a.photo_path, a.featured, a.tagline, a.popularity
        FROM artists a WHERE a.status = 'approved'
        ORDER BY a.featured DESC, a.popularity DESC, a.created_at DESC LIMIT 12`,
     ),
     q<ArtistCardData & { popularity: number }>(
-      `SELECT a.id, a.slug, a.artistic_name, a.country, a.photo_path, a.featured, a.popularity
+      `SELECT a.id, a.slug, a.artistic_name, a.country, a.photo_path, a.featured, a.tagline, a.popularity
        FROM artists a WHERE a.status = 'approved' ORDER BY a.popularity DESC, a.created_at DESC LIMIT 4 OFFSET 0`,
     ),
     q(
@@ -35,9 +35,17 @@ async function loadPageData() {
   return { featured, populares, exps, quotes, tagline };
 }
 
+const OCASIOES = [
+  { ic: '🎤', tit: 'Encontrar artistas', txt: 'Vê quem está no palco e conhece o trabalho de cada um.', href: '/artistas' },
+  { ic: '🎂', tit: 'Oferecer um aniversário especial', txt: 'Felicitações e mensagens gravadas na voz do artista.', href: '/experiencias?tipo=greeting' },
+  { ic: '🥂', tit: 'Reservar experiências VIP', txt: 'Jantares exclusivos e encontros à tua medida.', href: '/experiencias?tipo=dinner' },
+  { ic: '📅', tit: 'Contratar artistas para eventos', txt: 'Atuações e apresentações para festas e ocasiões privadas.', href: '/experiencias?tipo=show' },
+  { ic: '✨', tit: 'Descobrir serviços personalizados', txt: 'Vídeos sob medida, chamadas e mais — definidos por cada artista.', href: '/experiencias' },
+];
+
 export default async function Home() {
   const { featured, populares, exps, quotes, tagline } = await loadPageData();
-  const heroTagline = tagline || 'Descobre os melhores artistas e contrata experiências exclusivas!';
+  const heroTagline = tagline || 'Os teus artistas favoritos mais perto de ti.';
   const destaque = featured.slice(0, 6);
   const popularesList = populares.filter((p) => !destaque.some((d) => d.slug === p.slug));
 
@@ -65,16 +73,13 @@ export default async function Home() {
         </div>
         <div className="wrap">
           <div className="hero-inner">
-            <h1 style={{ fontSize: 'clamp(30px,5.4vw,50px)' }}>
-              {heroTagline.split('exclusivas!')[0]}
-              {heroTagline.includes('exclusivas!') ? <span className="gold">exclusivas!</span> : null}
-            </h1>
+            <h1 style={{ fontSize: 'clamp(30px,5.4vw,50px)' }}>{heroTagline}</h1>
             <p className="lead">
-              Vídeos personalizados, chamadas e encontros com os teus artistas — contrata tudo num só lugar.
+              Surpreende alguém especial, oferece momentos inesquecíveis e contrata artistas para as tuas ocasiões especiais.
             </p>
             <div className="hero-actions">
-              <Link className="btn btn-gold" href="/artistas">Explorar artistas</Link>
-              <Link className="btn btn-ghost" href="/experiencias">Ver serviços</Link>
+              <Link className="btn btn-blue" href="/artistas">Encontrar artistas</Link>
+              <Link className="btn btn-ghost" href="/experiencias">Contratar para eventos</Link>
             </div>
           </div>
         </div>
@@ -95,6 +100,21 @@ export default async function Home() {
               <Link className="chip" href="/artistas?sort=populares">★ Populares</Link>
               <Link className="chip" href="/artistas?sort=novos">🌍 Novos</Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* OCASIÕES — o que podes fazer aqui (definição do dono) */}
+      <section className="section" style={{ paddingTop: 10 }}>
+        <div className="wrap">
+          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(168px,1fr))', gap: 10 }}>
+            {OCASIOES.map((o) => (
+              <Link key={o.tit} href={o.href} className="card" style={{ padding: 14, textDecoration: 'none', color: 'inherit' }}>
+                <div style={{ fontSize: 22 }}>{o.ic}</div>
+                <strong style={{ display: 'block', fontSize: 14, marginTop: 4 }}>{o.tit}</strong>
+                <span className="muted small" style={{ display: 'block', marginTop: 2 }}>{o.txt}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

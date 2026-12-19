@@ -100,7 +100,7 @@ export default function Header({ user, unread }: { user: SessionUser | null; unr
             ) : (
               <>
                 <Link className="btn btn-ghost btn-sm" href="/entrar">Entrar</Link>
-                <Link className="btn btn-gold btn-sm" href="/registar">Registar</Link>
+                <Link className="btn btn-blue btn-sm" href="/registar">Registar</Link>
               </>
             )}
           </div>

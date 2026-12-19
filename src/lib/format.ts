@@ -77,6 +77,10 @@ export const KIND_LABELS: Record<string, string> = {
   other: 'Outro serviço',
 };
 
+/** Serviços de chamada/gravação: sem franja no calendário — a hora combina-se
+ * após o pagamento (as chamadas realizam-se fora do site; quem coordina é a equipa). */
+export const SEM_DATA_KINDS: string[] = ['video_call', 'call', 'custom_video', 'video_message', 'greeting'];
+
 export const BOOKING_STATUS_LABELS: Record<string, string> = {
   pending_payment: 'Aguarda pagamento',
   paid: 'Paga — por confirmar',

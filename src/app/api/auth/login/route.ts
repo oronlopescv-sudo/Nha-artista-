@@ -102,9 +102,9 @@ export async function POST(req: Request) {
     );
     if (!created) return errJson('Não foi possível criar a conta. Tenta outra vez.', 500);
     await q(
-      `INSERT INTO artists (user_id, artistic_name, slug, country, category_id, tagline, bio, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending')`,
-      [created.id, artisticName, finalSlug, country, categoryId, tagline, bio],
+      `INSERT INTO artists (user_id, artistic_name, slug, country, tagline, bio, status)
+       VALUES ($1, $2, $3, $4, $5, $6, 'pending')`,
+      [created.id, artisticName, finalSlug, country, tagline, bio],
     );
     await createSession(created.id);
     await logActivity(created.id, 'artist', 'registar-artista', `artistic_name=${artisticName}`);

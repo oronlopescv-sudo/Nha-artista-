@@ -142,6 +142,11 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
             <hr style={{ border: 'none', borderTop: '1px solid var(--line)' }} />
             <ul className="muted small" style={{ paddingLeft: 18, margin: '10px 0 0' }}>
               <li>Pagamento seguro à plataforma</li>
+              {['video_call', 'call'].includes(exp.kind) ? (
+                <li>A chamada realiza-se fora do site (ex.: WhatsApp ou Zoom) — a equipa agenda com o artista e contigo</li>
+              ) : ['custom_video', 'video_message', 'greeting'].includes(exp.kind) ? (
+                <li>Recebes a gravação no prazo combinado</li>
+              ) : null}
               <li>Reembolso automático se o artista recusar</li>
               <li>Avaliação final da contratação</li>
             </ul>

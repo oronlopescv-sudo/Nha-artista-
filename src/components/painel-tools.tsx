@@ -4,23 +4,21 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { flash } from '@/components/action-button';
+import { SEM_DATA_KINDS } from '@/lib/format';
 
 /* ------------------------------- perfil ------------------------------- */
 export function PerfilForm({
   artist,
-  categories,
 }: {
   artist: {
     artistic_name: string;
     tagline: string;
     bio: string;
     country: string;
-    category_id: number | null;
-    social_links: Record<string, string>;
+    social_links: Record<string, string> | null;
     photo_path: string | null;
     cover_path: string | null;
   };
-  categories: { id: number; name: string }[];
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -31,7 +29,6 @@ export function PerfilForm({
     tagline: artist.tagline,
     bio: artist.bio,
     country: artist.country,
-    category_id: artist.category_id ? String(artist.category_id) : '',
     website: artist.social_links?.website ?? '',
     instagram: artist.social_links?.instagram ?? '',
     tiktok: artist.social_links?.tiktok ?? '',
@@ -52,7 +49,6 @@ export function PerfilForm({
       fd.set('tagline', f.tagline);
       fd.set('bio', f.bio);
       fd.set('country', f.country);
-      fd.set('category_id', f.category_id);
       fd.set('social_links', JSON.stringify({
         website: f.website, instagram: f.instagram, tiktok: f.tiktok, youtube: f.youtube, facebook: f.facebook, x: f.x,
       }));
@@ -83,15 +79,6 @@ export function PerfilForm({
         <div className="field">
           <label htmlFor="co">País</label>
           <input id="co" value={f.country} onChange={(e) => setF({ ...f, country: e.target.value })} />
-        </div>
-        <div className="field">
-          <label htmlFor="cat">Categoria</label>
-          <select id="cat" value={f.category_id} onChange={(e) => setF({ ...f, category_id: e.target.value })}>
-            <option value="">— sem categoria —</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
         </div>
       </div>
       <div className="field">
@@ -301,7 +288,7 @@ export function ExperienciaForm({ exp }: { exp?: { id: number; kind: string; tit
       <div style={{ display: 'grid', gap: 0, gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))' }}>
         <div className="field">
           <label htmlFor={`k-${exp?.id ?? 'n'}`}>Tipo</label>
-          <select id={`k-${exp?.id ?? 'n'}`} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value, mode: e.target.value === 'custom_video' ? 'anytime' : f.mode })}>
+          <select id={`k-${exp?.id ?? 'n'}`} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value, mode: SEM_DATA_KINDS.includes(e.target.value) ? 'anytime' : 'slot' })}>
             {EXP_KINDS.map((k) => (
               <option key={k.v} value={k.v}>{k.l}</option>
             ))}
@@ -324,7 +311,7 @@ export function ExperienciaForm({ exp }: { exp?: { id: number; kind: string; tit
         <label htmlFor={`de-${exp?.id ?? 'n'}`}>Descrição <span className="muted small">(o que o fã vai viver, condições…)</span></label>
         <textarea id={`de-${exp?.id ?? 'n'}`} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} style={{ minHeight: 80 }} />
       </div>
-      {exp ? <p className="hint">Modo de reserva: {f.mode === 'slot' ? 'com data (usa as franjas do calendário)' : 'sem data fixa'}</p> : null}
+      <p className="hint">{f.mode === 'slot' ? 'Com data: o fã escolhe uma franja do teu calendário.' : 'Sem data fixa: a hora combina-se após o pagamento' + (SEM_DATA_KINDS.includes(f.kind) ? ' — chamadas e gravações realizam-se fora do site, coordenadas pela equipa.' : '.')}</p>
       {error ? <p className="err">{error}</p> : null}
       <button className="btn btn-gold" disabled={busy}>{busy ? 'A guardar…' : exp ? 'Guardar alterações' : 'Criar serviço'}</button>
     </form>
