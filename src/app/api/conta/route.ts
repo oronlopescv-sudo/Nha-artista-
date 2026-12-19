@@ -3,6 +3,7 @@ import { apiUser, readJson, json, errJson } from '@/lib/api';
 import { getCommissionRate, splitPrice, getSetting } from '@/lib/settings';
 import { bookingRef } from '@/lib/format';
 import { notify, logActivity } from '@/lib/notif';
+import { rateLimit, tooMany } from '@/lib/rate-limit';
 
 type Body = {
   action: string;
@@ -30,6 +31,13 @@ export async function POST(req: Request) {
   if (!auth.ok) return auth.res;
   const user = auth.user;
   const body = await readJson<Body>(req);
+
+  // ações do fã: reservas e denúncias têm limites apertados, o resto um teto geral
+  const a = body.action;
+  if (a === 'reservar' && !rateLimit(`reservar:${user.id}`, 10, 600_000)) return tooMany();
+  if (a === 'report' && !rateLimit(`report:${user.id}`, 5, 600_000)) return tooMany();
+  if (a === 'favorito' && !rateLimit(`fav:${user.id}`, 30, 60_000)) return tooMany();
+  if (a && !rateLimit(`conta:${user.id}`, 60, 60_000)) return tooMany();
 
   /* ------------------------------- criar reserva ------------------------------ */
   if (body.action === 'reservar') {

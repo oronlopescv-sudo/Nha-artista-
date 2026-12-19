@@ -4,18 +4,9 @@ import { logActivity } from '@/lib/notif';
 import { apiUser, readJson, json, errJson } from '@/lib/api';
 import { slugify } from '@/lib/format';
 import crypto from 'node:crypto';
-import { ipOf, rateLimit } from '@/lib/rate-limit';
-import { NextResponse } from 'next/server';
+import { ipOf, rateLimit, tooMany } from '@/lib/rate-limit';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-/** 429 com cabeçalho padrão — usado quando o IP abusa do endpoint. */
-function tooMany(retryAfterS = 60) {
-  return NextResponse.json(
-    { error: 'Demasiadas tentativas. Aguarda um pouco e tenta de novo.' },
-    { status: 429, headers: { 'Retry-After': String(retryAfterS) } },
-  );
-}
 
 export async function POST(req: Request) {
   const ip = ipOf(req);

@@ -3,7 +3,7 @@ import { apiRole, readJson, json, errJson } from '@/lib/api';
 import { saveUpload, deleteUpload } from '@/lib/files';
 import { parsePrice, youtubeId } from '@/lib/format';
 import { notify, logActivity } from '@/lib/notif';
-import { rateLimit } from '@/lib/rate-limit';
+import { rateLimit, tooMany } from '@/lib/rate-limit';
 
 type Ctx = { artistId: number };
 async function artistOf(userId: number): Promise<Ctx | null> {
@@ -26,6 +26,8 @@ export async function POST(req: Request) {
 
   const contentType = req.headers.get('content-type') ?? '';
   if (contentType.includes('multipart/form-data')) {
+    // uploads tocam o disco: 20 por hora por artista chega para trabalho normal
+    if (!rateLimit(`up:${user.id}`, 20, 3_600_000)) return tooMany(5);
     const fd = await req.formData();
     const action = String(fd.get('action') ?? '');
     void user;
