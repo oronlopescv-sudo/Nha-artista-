@@ -154,7 +154,7 @@ export default async function ArtistProfile({ params }: { params: Promise<{ slug
         </div>
       ) : null}
 
-      /* serviços para contratar */
+      {/* serviços para contratar */}
       <div className="wrap section" style={{ paddingTop: artist.bio ? 8 : undefined }}>
         <h2 style={{ fontSize: 21, marginBottom: 12 }}>Serviços para contratar</h2>
         {exps.length > 0 ? (
