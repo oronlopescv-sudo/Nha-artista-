@@ -13,6 +13,10 @@ test.describe.configure({ mode: 'serial' });
 test('ciclo completo: fã → artista → aprovação → música → experiência → franja → reserva → pagamento manual → confirmação → conclusão → avaliação → payout → definições', async ({ page, context }) => {
   // aceita os diálogos de confirmação das ações
   page.on('dialog', (d) => d.accept());
+  // orçamento próprio: este único teste atravessa ~30 navegações por rotas
+  // distintas; no servidor dev a primeira compilação de cada rota leva 1-13 s,
+  // logo os 90 s globais não chegam nem devendo interromper um passo a meio
+  test.setTimeout(300_000);
   const r1 = RND();
   const r2 = RND();
   const fanEmail = `fan-${r1}@e2e.nha`;
@@ -107,6 +111,9 @@ test('ciclo completo: fã → artista → aprovação → música → experiênc
     await cardArtista.click();
     await expect(page.getByRole('heading', { name: /experiências para reservar/i })).toBeVisible();
     await page.locator('.card.exp-card', { hasText: expTitle }).first().click();
+    // espera de facto pela navegação: o clique do cartão demora (hidratação) e,
+    // sem isto, o expect seguinte pode cair no perfil, onde há francas-âncora
+    await page.waitForURL(/\/experiencias\/\d+/);
 
     // página da experiência: escolhe a franja
     await expect(page.locator('.slot', { hasText: '15:30' }).first()).toBeVisible({ timeout: 15_000 });

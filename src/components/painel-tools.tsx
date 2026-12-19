@@ -342,10 +342,17 @@ export function SlotForm({ defaultDuration }: { defaultDuration: number }) {
         setBusy(true);
         setError('');
         try {
+          // o valor do DOM é a fonte de verdade: se o utilizador preencheu
+          // antes da hidratação, o estado React é ignorado sem perder o preenchimento
+          const form = e.currentTarget;
+          const elSt = form.elements.namedItem('st') as HTMLInputElement | null;
+          const elDur = form.elements.namedItem('sdu') as HTMLInputElement | null;
+          const st = starts || elSt?.value || '';
+          const durVal = elDur?.value || dur;
           const r = await fetch('/api/painel', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'slot-add', starts, duration_min: Number(dur) }),
+            body: JSON.stringify({ action: 'slot-add', starts: st, duration_min: Number(durVal) }),
           });
           const d = (await r.json()) as { error?: string };
           if (r.ok) {

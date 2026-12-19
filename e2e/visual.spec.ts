@@ -7,6 +7,9 @@ import { test, expect } from '@playwright/test';
  */
 
 test('elementos do mockup presentes e navegáveis', async ({ page }) => {
+  // orçamento próprio: visita ~12 rotas e no servidor dev a primeira
+  // compilação de cada uma leva 1-14 s, por cima dos 90 s globais
+  test.setTimeout(300_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.waitForLoadState('networkidle');
@@ -67,7 +70,9 @@ test('elementos do mockup presentes e navegáveis', async ({ page }) => {
   // Navegação: cada link do menu leva a páginas reais (sem 404)
   for (const [link, path] of [['Artistas', '/artistas'], ['Experiências', '/experiencias'], ['Músicas', '/musicas'], ['Vídeos', '/videos'], ['Sobre', '/sobre'], ['Ajuda', '/ajuda']]) {
     await page.locator('.site-nav a', { hasText: link }).click();
-    await expect(page).toHaveURL(new RegExp(path));
+    // o dev server compila a rota no primeiro acesso (até ~13 s): espera
+    // longa e determinística pela navegação, sem adormecer
+    await expect(page).toHaveURL(new RegExp(path), { timeout: 30_000 });
     await expect(page.locator('h1').first()).toBeVisible();
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -86,8 +91,17 @@ test('leitor de música funciona de ponta a ponta', async ({ page }) => {
     const barra = page.locator('.playerbar');
     await expect(barra).toBeVisible({ timeout: 10_000 });
     await expect(barra.locator('.meta .a')).toContainText(/./);
-    // progresso fica no DOM e a reprodução avança (áudio real)
-    await page.waitForTimeout(1500);
+    // progresso fica no DOM e a reprodução avança (áudio real): espera
+    // determinística de que o tempo mostre a duração e se mexa
+    const inicial = (await barra.locator('.player-time').textContent()) ?? '';
+    await page.waitForFunction(
+      (antes) => {
+        const t = document.querySelector('.playerbar .player-time')?.textContent ?? '';
+        return /\d:\d\d \/ \d:\d\d/.test(t) && t !== antes;
+      },
+      inicial,
+      { timeout: 15_000 },
+    );
     const tempo = await barra.locator('.player-time').textContent();
     expect(tempo, 'tempo de leitura aparece na barra').toMatch(/\d:\d\d \/ \d:\d\d/);
   } else {
@@ -96,6 +110,8 @@ test('leitor de música funciona de ponta a ponta', async ({ page }) => {
 });
 
 test('auditoria de desbordamento a 390px (regra do dono)', async ({ page }) => {
+  // orçamento próprio: 12 rotas com compilações dev iniciais de 1-14 s
+  test.setTimeout(300_000);
   await page.setViewportSize({ width: 390, height: 844 });
 
   const pages = ['/', '/artistas', '/experiencias', '/musicas', '/videos', '/sobre', '/ajuda', '/entrar', '/registar', '/registar/artista', '/termos', '/privacidade'];

@@ -83,5 +83,6 @@ export async function openSlotByUi(page: Page, dt: string) {
   await page.goto('/painel/disponibilidade');
   await page.fill('#st', dt); // formato YYYY-MM-DDTHH:mm (local CV)
   await page.click('button:has-text("Abrir franja")');
-  await expect(page.getByText('Franja aberta.').first()).toBeVisible({ timeout: 12_000 }).catch(() => {});
+  // sem engolir falha: se a franja não abrir, o teste tem de parar aqui
+  await expect(page.getByText('Franja aberta.').first()).toBeVisible({ timeout: 12_000 });
 }

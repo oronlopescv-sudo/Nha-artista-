@@ -23,7 +23,6 @@ export async function POST(req: Request) {
     return errJson('O teu perfil de artista ainda não está aprovado.', 403);
   }
   const { artistId } = ctx;
-
   const contentType = req.headers.get('content-type') ?? '';
   if (contentType.includes('multipart/form-data')) {
     // uploads tocam o disco: 20 por hora por artista chega para trabalho normal
